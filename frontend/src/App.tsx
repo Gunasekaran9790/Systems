@@ -46,6 +46,14 @@ import QuotationList from './pages/quotations/QuotationList';
 import QuotationForm from './pages/quotations/QuotationForm';
 import ViewQuotation from './pages/quotations/ViewQuotation';
 
+import InvoiceList from './pages/invocies/InvoiceList';
+import InvoiceForm from './pages/invocies/InvoiceForm';
+import ViewInvoice from './pages/invocies/ViewInvoice';
+
+import PaymentList from './pages/payments/PaymentList';
+import PaymentForm from './pages/payments/PaymentForm';
+import ViewPayment from './pages/payments/ViewPayment';
+
 
 import SignUp from "./pages/auth/SignUp";
 
@@ -80,6 +88,15 @@ function App() {
             <Route path="/quotations/add" element={<QuotationForm />} />
             <Route path="/quotations/view/:id" element={<ViewQuotation />} />
             <Route path="/quotations/edit/:id" element={<QuotationForm />}/>
+
+            <Route path="/invoices" element={<InvoiceList />} />
+            <Route path="/invoices/add" element={<InvoiceForm />} />
+            <Route path="/invoices/view/:id" element={<ViewInvoice />} />
+            <Route path="/invoices/edit/:id" element={<InvoiceForm />}/>
+
+            <Route path="/payments" element={<PaymentList />} />
+            <Route path="/payments/add" element={<PaymentForm />} />
+            <Route path="/payments/view/:id" element={<ViewPayment />} />
 
           </Route>
         </Route>

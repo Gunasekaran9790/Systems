@@ -324,9 +324,9 @@ export default function QuotationForm() {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6-">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{isEdit ? 'Edit Quotation' : 'Create Quotation'}</h1>
+        <h2 className="text-2xl font-semibold">{isEdit ? 'Edit Quotation' : 'Create Quotation'}</h2>
         <button
           type="button"
           onClick={() => navigate('/quotations')}
@@ -348,7 +348,7 @@ export default function QuotationForm() {
         <section className="rounded border bg-white p-5">
           <h2 className="mb-4 font-semibold">Quotation Details</h2>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="text-left grid gap-4 md:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-medium">
                 Customer *
@@ -439,7 +439,7 @@ export default function QuotationForm() {
 
         <section className="rounded border bg-white p-5">
           <h2 className="mb-4 font-semibold">Quotation Items</h2>
-
+          <div className="text-left">
           <input
             value={productSearch}
             onChange={(e) => setProductSearch(e.target.value)}
@@ -575,6 +575,7 @@ export default function QuotationForm() {
                 })}
               </tbody>
             </table>
+          </div>
           </div>
         </section>
 

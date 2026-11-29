@@ -15,6 +15,8 @@ export default function ProductsList() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [actionId, setActionId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const loadProducts = useCallback(async () => {
     try {
@@ -97,8 +99,9 @@ export default function ProductsList() {
     }
   }
 
+  const searchTerm = search.toLowerCase().trim();
   const filteredProducts = products.filter((product) => {
-    const term = search.toLowerCase().trim();
+    //const term = search.toLowerCase().trim();
 
     return [
       product.sku,
@@ -106,16 +109,39 @@ export default function ProductsList() {
       product.description,
       product.unit,
     ].some((value) =>
-      value?.toLowerCase().includes(term),
+      value?.toLowerCase().includes(searchTerm),
     );
   });
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+
+  const paginatedProducts = filteredProducts.slice(
+    startIndex,
+    endIndex,
+  );
+
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  );
+
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    } else if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [totalPages, currentPage]);
 
   if (loading) {
     return <div className="p-6">Loading products...</div>;
   }
 
   return (
-    <div className="p-6--">
+    <div className="p-6-">
       {/* Header */}
       <div className="text-left mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -142,7 +168,11 @@ export default function ProductsList() {
           type="search"
           placeholder="Search products..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          // onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setCurrentPage(1);
+          }}
           className="w-full rounded-md border px-3 py-2 md:w-80"
         />
 
@@ -181,7 +211,8 @@ export default function ProductsList() {
           </thead>
 
           <tbody>
-            {filteredProducts.map((product, index) => {
+            {/* {filteredProducts.map((product, index) => { */}
+            {paginatedProducts.map((product, index) => {
               const busy = actionId === String(product.id);
 
               return (
@@ -189,7 +220,9 @@ export default function ProductsList() {
                   key={product.id}
                   className="border-t hover:bg-gray-50"
                 >
-                  <td className="p-3">{index + 1}</td>
+                  {/* <td className="p-3">{index + 1}</td> */}
+
+                  <td className="p-3">{startIndex + index + 1}</td>
 
                   <td className="whitespace-nowrap p-3 font-medium">
                     {product.sku}
@@ -274,7 +307,9 @@ export default function ProductsList() {
               );
             })}
 
-            {filteredProducts.length === 0 && (
+            {/* {filteredProducts.length === 0 && ( */}
+
+            {paginatedProducts.length === 0 && (
               <tr>
                 <td
                   colSpan={11}
@@ -289,9 +324,84 @@ export default function ProductsList() {
       </div>
 
       {/* Footer */}
-      <div className="mt-4 text-sm text-gray-500">
+      {/* <div className="mt-4 text-sm text-gray-500">
         Showing {filteredProducts.length} of {products.length} products
+      </div> */}
+
+      {/* Pagination Footer */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+
+        {/* Showing count */}
+        <div className="text-sm text-gray-500">
+          Showing{' '}
+          {filteredProducts.length === 0 ? 0 : startIndex + 1}
+          {' '}to{' '}
+          {Math.min(endIndex, filteredProducts.length)}
+          {' '}of {filteredProducts.length} products
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+
+          {/* Items per page */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500">
+              Rows per page:
+            </span>
+
+            <select
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="rounded-md border px-2 py-1 text-sm"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
+
+          {/* Previous */}
+          <button
+            type="button"
+            disabled={currentPage === 1 || totalPages === 0}
+            onClick={() => setCurrentPage((prev) => prev - 1)}
+            className="rounded-md border px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          {/* Page numbers */}
+          {pageNumbers.map((page) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => setCurrentPage(page)}
+              className={`rounded-md border px-3 py-1 text-sm ${
+                currentPage === page
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'hover:bg-gray-100'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+
+          {/* Next */}
+          <button
+            type="button"
+            disabled={currentPage === totalPages || totalPages === 0}
+            onClick={() => setCurrentPage((prev) => prev + 1)}
+            className="rounded-md border px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+
+        </div>
       </div>
+
     </div>
   );
 }

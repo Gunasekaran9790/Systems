@@ -82,6 +82,42 @@ const menus = [
       },
     ],
   },
+  {
+    label: "Invoices",
+    path: "/invoices",
+    icon: Package,
+    children: [
+      {
+        label: "All Invoices",
+        path: "/invoices",
+        icon: List,
+        end: true,
+      },
+      {
+        label: "Add Invoice",
+        path: "/invoices/add",
+        icon: Package,
+      },
+    ],
+  },
+  {
+    label: "Payments",
+    path: "/payments",
+    icon: Package,
+    children: [
+      {
+        label: "All Payments",
+        path: "/payments",
+        icon: List,
+        end: true,
+      },
+      {
+        label: "Add Payment",
+        path: "/payments/add",
+        icon: Package,
+      },
+    ],
+  },
 ];
 
 export default function Sidebar({

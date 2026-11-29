@@ -8,6 +8,8 @@ import path from 'path';
 import companyRoutes from './routes/companyRoutes';
 import multer from 'multer';
 import quotationRoutes from './routes/quotationRoutes';
+import invoiceRoutes from './routes/invoiceRoutes';
+import paymentRoutes from './routes/paymentRoutes';
 
 const app = express();
 
@@ -70,6 +72,12 @@ app.use('/api/v1/company', companyRoutes);
 
 //Quotation
 app.use('/api/v1/quotations', quotationRoutes);
+
+//Invoice
+app.use('/api/v1/invoices', invoiceRoutes);
+
+//Payment
+app.use('/api/v1/payments', paymentRoutes);
 
 // Handle Multer and other errors.
 app.use(

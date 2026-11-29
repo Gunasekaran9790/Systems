@@ -1,18 +1,10 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  deleteQuotation,
-  getQuotations,
-  updateQuotationStatus,
-  downloadQuotationPDF,
-  previewQuotationPDF,
+import { deleteQuotation, getQuotations, updateQuotationStatus, downloadQuotationPDF, previewQuotationPDF,
 } from '../../api/quotationAPI';
 
-import type {
-  Quotation,
-  QuotationStatus,
-} from '../../types/quotationTypes';
+import type { Quotation, QuotationStatus, } from '../../types/quotationTypes';
 
 export default function QuotationList() {
   const [quotations, setQuotations] = useState<Quotation[]>([]);
@@ -20,6 +12,8 @@ export default function QuotationList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const loadQuotations = async () => {
     try {
@@ -42,6 +36,23 @@ export default function QuotationList() {
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
+
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedQuotations = filtered.slice( startIndex, endIndex );
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1
+  );
+
+  useEffect(() => {
+    if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    } else if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [totalPages, currentPage]);
 
   const changeStatus = async (
     id: number,
@@ -74,7 +85,6 @@ export default function QuotationList() {
       setError('');
 
       const pdfBlob = await downloadQuotationPDF(id);
-
       const url = window.URL.createObjectURL(pdfBlob);
       const link = document.createElement('a');
 
@@ -134,7 +144,7 @@ export default function QuotationList() {
 // };
 
 const handlePreviewPDF = async (id: number) => {
-  const previewWindow = window.open('', '_blank');
+const previewWindow = window.open('', '_blank');
 
   if (!previewWindow) {
     alert('Please allow popups to preview the quotation.');
@@ -169,15 +179,21 @@ const handlePreviewPDF = async (id: number) => {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold">Quotations</h2>
+    <div className="p-6-">
+      <div className="text-left mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold">All Quotations</h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+              Manage your quotations information.
+          </p>
+        </div>
 
         <Link
           to="/quotations/add"
           className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
         >
-          Add Quotation
+         + Add Quotation
         </Link>
       </div>
 
@@ -186,19 +202,28 @@ const handlePreviewPDF = async (id: number) => {
           {error}
         </p>
       )}
-
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search quotation number or customer"
-        className="mb-4 w-full rounded border p-2 md:max-w-sm"
-      />
-
+    {/* Search and count */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <input
+          value={search}
+          // onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setCurrentPage(1);
+          }}
+          placeholder="Search quotation number"
+          className="mb-4 w-full rounded border p-2 md:max-w-sm"
+        />
+        {/* Search quotation number or customer */}
+        <span className="text-sm text-gray-500">
+          Total quotations: {quotations.length}
+        </span>
+      </div>
       <div className="overflow-x-auto rounded border bg-white">
         <table className="w-full text-sm">
           <thead className="bg-gray-50">
             <tr>
-              <th className="p-3 text-left">Quotation No.</th>
+              <th className="p-3 text-left">Quotation No</th>
               <th className="p-3 text-left">Customer</th>
               <th className="p-3 text-left">Date</th>
               <th className="p-3 text-right">Total</th>
@@ -208,7 +233,8 @@ const handlePreviewPDF = async (id: number) => {
           </thead>
 
           <tbody>
-            {filtered.map((quotation) => (
+            {/* {filtered.map((quotation) => ( */}
+            {paginatedQuotations.map((quotation) => (
               <tr key={quotation.id} className="border-t">
                 <td className="p-3 font-medium">
                   {quotation.quotation_no}
@@ -325,6 +351,83 @@ const handlePreviewPDF = async (id: number) => {
           </tbody>
         </table>
       </div>
+
+      {/* Footer */}
+      {/* <div className="mt-4 text-sm text-gray-500">
+        Showing {filtered.length} of {quotations.length} quotations
+      </div> */}
+
+      {/* Pagination Footer */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+
+        {/* Showing count */}
+        <div className="text-sm text-gray-500">
+          Showing {filtered.length === 0 ? 0 : startIndex + 1}
+          {' '}to{' '}
+          {Math.min(endIndex, filtered.length)}
+          {' '}of {filtered.length} quotations
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+
+          {/* Rows per page */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500">
+              Rows per page:
+            </span>
+
+            <select
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="rounded-md border px-2 py-1 text-sm"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
+
+          {/* Previous */}
+          <button
+            type="button"
+            disabled={currentPage === 1 || totalPages === 0}
+            onClick={() => setCurrentPage(prev => prev - 1)}
+            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          {/* Page numbers */}
+          {pageNumbers.map(page => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => setCurrentPage(page)}
+              className={`rounded-md border px-3 py-1 text-sm ${
+                currentPage === page
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'hover:bg-gray-100'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+
+          {/* Next */}
+          <button type="button" disabled={currentPage === totalPages || totalPages === 0}
+            onClick={() => setCurrentPage(prev => prev + 1)}
+            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40" >
+            Next
+          </button>
+
+        </div>
+      </div>
+
+
     </div>
   );
 }

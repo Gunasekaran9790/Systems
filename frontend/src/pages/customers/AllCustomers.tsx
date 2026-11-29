@@ -16,6 +16,8 @@ export default function CustomersList() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [actionId, setActionId] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10); 
 
   const loadCustomers = useCallback(async () => {
     try {
@@ -109,6 +111,25 @@ export default function CustomersList() {
     );
   });
 
+  // Pagination
+  const totalPages = Math.ceil(
+    filteredCustomers.length / itemsPerPage,
+  );
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+
+  const paginatedCustomers = filteredCustomers.slice(
+    startIndex,
+    endIndex,
+  );
+
+  // Page numbers
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  );
+
   if (loading) {
     return <div className="p-6">Loading customers...</div>;
   }
@@ -140,7 +161,11 @@ export default function CustomersList() {
           type="search"
           placeholder="Search customers..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          //onChange={(e) => setSearch(e.target.value)}
+           onChange={(e) => {
+            setSearch(e.target.value);
+            setCurrentPage(1);
+          }}
           className="w-full rounded-md border px-3 py-2 md:w-80"
         />
 
@@ -176,7 +201,8 @@ export default function CustomersList() {
           </thead>
 
           <tbody>
-            {filteredCustomers.map((customer, index) => {
+            {/* {filteredCustomers.map((customer, index) => { */}
+            {paginatedCustomers.map((customer, index) => {
               const busy =
                 actionId === String(customer.id);
 
@@ -185,7 +211,9 @@ export default function CustomersList() {
                   key={customer.id}
                   className="border-t hover:bg-gray-50"
                 >
-                  <td className="p-3">{index + 1}</td>
+                  {/* <td className="p-3">{index + 1}</td> */}
+
+                  <td className="p-3">{startIndex + index + 1}</td>
 
                   <td className="whitespace-nowrap p-3 font-medium">
                     {customer.customer_code}
@@ -272,13 +300,104 @@ export default function CustomersList() {
                 </td>
               </tr>
             )}
+
+            {paginatedCustomers.length === 0 && (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="px-6 py-8 text-center text-gray-500"
+                >
+                  No customers found.
+                </td>
+              </tr>
+            )}
+
           </tbody>
         </table>
       </div>
 
-      <div className="mt-4 text-sm text-gray-500">
+      {/* <div className="mt-4 text-sm text-gray-500">
         Showing {filteredCustomers.length} of {customers.length} customers
+      </div> */}
+
+      {/* Pagination Footer */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+
+        {/* Showing count */}
+        <div className="text-sm text-gray-500">
+          Showing{' '}
+          {filteredCustomers.length === 0 ? 0 : startIndex + 1}
+          {' '}to{' '}
+          {Math.min(endIndex, filteredCustomers.length)}
+          {' '}of {filteredCustomers.length} customers
+          {' '}(Total: {customers.length})
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+
+          {/* Rows per page */}
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-gray-500">Rows:</span>
+
+            <select
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="rounded-md border px-2 py-1"
+            >
+              <option value={5}>5</option>
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
+
+          {/* Previous */}
+          <button
+            type="button"
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          {/* Page numbers */}
+          <div className="flex items-center gap-1">
+            {pageNumbers.map((page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => setCurrentPage(page)}
+                className={`rounded-md px-3 py-1.5 text-sm ${
+                  currentPage === page
+                    ? 'bg-blue-600 text-white'
+                    : 'border hover:bg-gray-50'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+          </div>
+
+          {/* Next */}
+          <button
+            type="button"
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
+            disabled={currentPage >= totalPages || totalPages === 0}
+            className="rounded-md border px-3 py-1.5 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+
+        </div>
       </div>
+
+
     </div>
   );
 }

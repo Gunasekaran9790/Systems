@@ -371,11 +371,31 @@ static async update(id: number, input: QuotationInput) {
       [id],
     );
 
-    if (!quotationRows.length) {
+    const quotation = quotationRows[0];
+
+    if (!quotation) {
       throw new Error('Quotation not found');
     }
 
-    if (quotationRows[0].status !== 'DRAFT') {
+
+
+    // 2. Check whether an invoice already exists for this quotation.
+    const [invoiceRows] = await db.execute<RowDataPacket[]>(
+      `SELECT id, invoice_no
+      FROM invoices
+      WHERE quotation_id = ?
+      LIMIT 1`,
+      [id],
+    );
+
+    const existingInvoice = invoiceRows[0];
+    if (existingInvoice) {
+      throw new Error(
+        `This quotation cannot be edited because invoice ${existingInvoice.invoice_no} has already been created`,
+      );
+    }
+
+    if (quotation.status !== 'DRAFT') {
       throw new Error('Only draft quotations can be edited');
     }
 
@@ -673,6 +693,20 @@ static async update(id: number, input: QuotationInput) {
 
     if (!allowed[current]?.includes(status)) {
       throw new Error(`Cannot change quotation status from ${current} to ${status}`);
+    }
+
+    const [invoiceRows] = await db.execute<RowDataPacket[]>(
+      `SELECT id, invoice_no
+      FROM invoices
+      WHERE quotation_id = ?
+      LIMIT 1`,
+      [id],
+    );
+
+    if (invoiceRows.length > 0) {
+      throw new Error(
+        `This quotation cannot be modified because invoice ${invoiceRows[0].invoice_no} already exists`,
+      );
     }
 
     await db.execute(
