@@ -87,14 +87,12 @@ export default function PaymentList() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6- space-y-6">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-800">
-            Customer Payments
-          </h1>
+          <h2 className="text-xl font-semibold">Customer Payments</h2>
           <p className="text-sm text-gray-500 mt-1">
             Manage customer payments and receipts
           </p>
@@ -239,7 +237,7 @@ export default function PaymentList() {
                     <td className="px-4 py-3 text-center">
                       <button
                         type="button"
-                        onClick={() => navigate(`/payments/${payment.id}`)}
+                        onClick={() => navigate(`/payments/view/${payment.id}`)}
                         className="text-blue-600 hover:text-blue-800 font-medium"
                       >
                         View

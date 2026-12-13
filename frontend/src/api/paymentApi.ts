@@ -112,6 +112,12 @@ export interface PaymentDetailsResponse {
   data: PaymentDetails;
 }
 
+export interface PaymentCustomer {
+  id: number;
+  customer_code: string;
+  name: string;
+}
+
 // =========================================
 // PAYMENT API
 // =========================================
@@ -164,4 +170,12 @@ export const paymentApi = {
     apiRequest<PaymentDetailsResponse>(
       `/payments/${id}`
     ),
+
+  // Get customers with pending invoices
+  getCustomersWithPendingInvoices: () =>
+  apiRequest<{
+    success: boolean;
+    data: PaymentCustomer[];
+  }>('/payments/customers-with-pending-invoices'),
+  
 };

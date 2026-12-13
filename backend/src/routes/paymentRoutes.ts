@@ -18,6 +18,12 @@ const router = Router();
 // All payment routes require authentication
 router.use(requireAuth);
 
+// Get customers with pending invoices
+router.get(
+  '/customers-with-pending-invoices',
+  PaymentController.getCustomersWithPendingInvoices
+);
+
 // Get all payments
 router.get(
   '/',

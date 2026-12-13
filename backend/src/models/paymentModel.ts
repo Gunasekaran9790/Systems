@@ -1,12 +1,9 @@
 
-import {
-  ResultSetHeader,
-  RowDataPacket,
-  PoolConnection,
-} from 'mysql2/promise';
+import { ResultSetHeader, RowDataPacket, PoolConnection, } from 'mysql2/promise';
 import Decimal from 'decimal.js';
 import { randomUUID } from 'crypto';
 import pool from '../config/db';
+import { getNextDocumentNumber } from '../utils/documentSequence';
 
 type PaymentAllocationInput = {
   invoice_id: number;
@@ -143,7 +140,8 @@ export class PaymentModel {
       const paymentId = paymentResult.insertId;
 
       // Generate payment number using AUTO_INCREMENT ID
-      const paymentNo = `PAY-${String(paymentId).padStart(6, '0')}`;
+      // const paymentNo = `PAY-${String(paymentId).padStart(6, '0')}`;
+      const paymentNo = await getNextDocumentNumber( connection, 'PAY', data.payment_date, );
 
       await connection.execute(
         `UPDATE customer_payments
@@ -474,4 +472,30 @@ export class PaymentModel {
         .toFixed(2),
     };
   }
+
+
+  /* Get customer pending invoice list based */
+  static async getCustomersWithPendingInvoices() {
+    const [rows] = await pool.execute<RowDataPacket[]>(`
+      SELECT
+        c.id,
+        c.customer_code,
+        c.name
+      FROM customers c
+      WHERE EXISTS (
+        SELECT 1
+        FROM invoices i
+        LEFT JOIN customer_payment_allocations pa
+          ON pa.invoice_id = i.id
+        WHERE i.customer_id = c.id
+          AND i.status IN ('UNPAID', 'PARTIALLY_PAID')
+        GROUP BY i.id, i.total_amount
+        HAVING i.total_amount - COALESCE(SUM(pa.amount), 0) > 0
+      )
+      ORDER BY c.name ASC
+    `);
+
+    return rows;
+  }
+
 }

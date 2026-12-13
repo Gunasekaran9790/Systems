@@ -1,6 +1,7 @@
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import Decimal from 'decimal.js';
 import db from '../config/db';
+import { getNextDocumentNumber } from '../utils/documentSequence';
 
 type GSTRates = {
   cgst_rate: number;
@@ -261,7 +262,9 @@ export class QuotationModel {
         [nextNumber],
       );
 
-      const quotationNo = `QT-${String(nextNumber).padStart(5, '0')}`;
+      //const quotationNo = `QT-${String(nextNumber).padStart(5, '0')}`;
+
+      const quotationNo = await getNextDocumentNumber( connection,'QT', input.quotation_date,);
 
       const [insertResult] = await connection.execute<ResultSetHeader>(
         `INSERT INTO quotations (

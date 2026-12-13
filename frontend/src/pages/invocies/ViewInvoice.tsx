@@ -74,8 +74,8 @@ export default function ViewInvoice() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="p-6-">
+      <div className="text-left mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{invoice.invoice_no}</h1>
 
         <div className="flex flex-wrap gap-2">

@@ -265,53 +265,5 @@ export class QuotationController {
       });
     }
   }
-
-
-//   static async generatePDF(req: Request, res: Response) {
-//     try {
-//       const id = Number(req.params.id);
-
-//       if (!Number.isInteger(id) || id <= 0) {
-//         return res.status(400).json({
-//           success: false,
-//           message: 'Invalid quotation ID',
-//         });
-//       }
-
-//       const quotation = await QuotationModel.getById(id);
-
-//       if (!quotation) {
-//         return res.status(404).json({
-//           success: false,
-//           message: 'Quotation not found',
-//         });
-//       }
-
-//       const pdfBuffer = await QuotationPDFService.generate(quotation);
-
-//       const quotationNo = String((quotation as any).quotation_no ?? id,);
-
-//       res.setHeader( 'Content-Disposition', `inline; filename="quotation-${quotationNo}.pdf"`,);
-
-//     //   res.setHeader('Content-Type', 'application/pdf');
-//     //   res.setHeader(
-//     //     // 'Content-Disposition',
-//     //     // `attachment; filename="quotation-${quotation.quotation_no}.pdf"`,
-//     //     'Content-Disposition',
-//     //     `inline; filename="quotation-${quotation.quotation_no}.pdf"`,
-//     //   );
-//       res.setHeader('Content-Length', pdfBuffer.length);
-
-//       return res.send(pdfBuffer);
-//     } catch (error) {
-//       console.error('Generate quotation PDF error:', error);
-
-//       return res.status(500).json({
-//         success: false,
-//         message: error instanceof Error
-//           ? error.message
-//           : 'Unable to generate quotation PDF',
-//       });
-//     }
-//   }
+  
 }

@@ -1,5 +1,4 @@
 import db from '../config/db';
-
 import type { ProductInput } from '../validators/productValidator';
 
 // Get all products

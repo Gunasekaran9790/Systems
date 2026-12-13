@@ -209,8 +209,8 @@ export default function InvoiceForm() {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="p-6-">
+      <div className="text-left mb-6 flex items-center justify-between">
         <h2 className="text-2xl font-semibold">Create Invoice</h2>
 
         <button

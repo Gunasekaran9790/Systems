@@ -1,13 +1,31 @@
 
-import { ResultSetHeader, RowDataPacket } from 'mysql2';
+import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import Decimal from 'decimal.js';
 import db from '../config/db';
+import { getNextDocumentNumber } from '../utils/documentSequence';
 
 type InvoiceInput = {
   quotation_id: number;
   invoice_date: string;
   due_date?: string | null;
   notes?: string | null;
+};
+
+type DirectInvoiceInput = {
+  customer_id: number;
+  invoice_date: string;
+  due_date?: string | null;
+  notes?: string | null;
+
+  cgst_rate: number;
+  sgst_rate: number;
+  igst_rate: number;
+
+  items: Array<{
+    product_id: number;
+    quantity: string;
+    discount_amount: string;
+  }>;
 };
 
 const money = (value: Decimal.Value) =>
@@ -307,7 +325,9 @@ export class InvoiceModel {
       let nextNumber = 1;
       while (usedNumbers.has(nextNumber)) nextNumber++;
 
-      const invoiceNo = `INV-${String(nextNumber).padStart(5, '0')}`;
+      //const invoiceNo = `INV-${String(nextNumber).padStart(5, '0')}`;
+
+      const invoiceNo = await getNextDocumentNumber( connection,'INV', input.invoice_date, );
 
       const [insertResult] = await connection.execute<ResultSetHeader>(
         `INSERT INTO invoices (
@@ -410,6 +430,437 @@ export class InvoiceModel {
     }
   }
 
+  // Create a direct invoice without a quotation.
+  
+  // Create a direct invoice without a quotation.
+  static async createDirect(
+    input: DirectInvoiceInput,
+    userId: number,
+  ) {
+    const connection = await db.getConnection();
+    let transactionStarted = false;
+    let namedLockAcquired = false;
+
+    try {
+      // Serialize invoice number allocation.
+      const [lockRows] = await connection.execute<RowDataPacket[]>(
+        `SELECT GET_LOCK('invoice_number_allocator', 15) AS acquired`,
+      );
+
+      if (Number(lockRows[0]?.acquired) !== 1) {
+        throw new Error(
+          'Unable to allocate invoice number. Please try again.',
+        );
+      }
+
+      namedLockAcquired = true;
+
+      await connection.beginTransaction();
+      transactionStarted = true;
+
+      // Lock and validate customer.
+      const [customerRows] = await connection.execute<RowDataPacket[]>(
+        `SELECT id, state_code, status
+         FROM customers
+         WHERE id = ?
+         FOR UPDATE`,
+        [input.customer_id],
+      );
+
+      if (!customerRows.length) {
+        throw new Error('Customer not found');
+      }
+
+      const customer = customerRows[0];
+
+      if (customer.status !== 'ACTIVE') {
+        throw new Error(
+          'Cannot create an invoice for an inactive customer',
+        );
+      }
+
+      const customerCode = String(
+        customer.state_code ?? '',
+      ).trim();
+
+      if (!customerCode) {
+        throw new Error(
+          'Please configure the customer state code',
+        );
+      }
+
+      // Get company state code.
+      const [companyRows] = await connection.execute<RowDataPacket[]>(
+        `SELECT state_code
+         FROM company
+         ORDER BY id ASC
+         LIMIT 1`,
+      );
+
+      const companyCode = String(
+        companyRows[0]?.state_code ?? '',
+      ).trim();
+
+      if (!companyCode) {
+        throw new Error(
+          'Please configure the company state code first',
+        );
+      }
+
+      const isSameState = companyCode === customerCode;
+
+      // Read GST rates supplied by DirectInvoiceForm.
+      const sourceCgstRate = new Decimal(input.cgst_rate);
+      const sourceSgstRate = new Decimal(input.sgst_rate);
+      const sourceIgstRate = new Decimal(input.igst_rate);
+
+      const gstRates = [
+        sourceCgstRate,
+        sourceSgstRate,
+        sourceIgstRate,
+      ];
+
+      if (
+        gstRates.some(
+          (rate) =>
+            !rate.isFinite() ||
+            rate.isNegative() ||
+            rate.gt(100),
+        )
+      ) {
+        throw new Error(
+          'GST rates must be between 0 and 100',
+        );
+      }
+
+      // Validate GST type against actual database state codes.
+      if (isSameState && !sourceIgstRate.isZero()) {
+        throw new Error(
+          'IGST cannot be applied for a same-state invoice',
+        );
+      }
+
+      if (
+        !isSameState &&
+        (!sourceCgstRate.isZero() || !sourceSgstRate.isZero())
+      ) {
+        throw new Error(
+          'CGST and SGST cannot be applied for an interstate invoice',
+        );
+      }
+
+      const cgstRate = isSameState
+        ? sourceCgstRate
+        : new Decimal(0);
+
+      const sgstRate = isSameState
+        ? sourceSgstRate
+        : new Decimal(0);
+
+      const igstRate = isSameState
+        ? new Decimal(0)
+        : sourceIgstRate;
+
+      // Validate and lock selected products.
+      const productIds = input.items.map(
+        (item) => item.product_id,
+      );
+
+      const placeholders = productIds.map(() => '?').join(', ');
+
+      const [productRows] = await connection.execute<RowDataPacket[]>(
+        `SELECT
+          id,
+          sku,
+          name,
+          description,
+          unit,
+          selling_price,
+          status
+         FROM products
+         WHERE id IN (${placeholders})
+         ORDER BY id
+         FOR UPDATE`,
+        productIds,
+      );
+
+      const productMap = new Map<number, RowDataPacket>(
+        productRows.map((product) => [
+          Number(product.id),
+          product,
+        ]),
+      );
+
+      if (productRows.length !== productIds.length) {
+        throw new Error(
+          'One or more selected products were not found',
+        );
+      }
+
+      let subtotal = new Decimal(0);
+      let discountTotal = new Decimal(0);
+
+      const calculatedItems: Array<{
+        product_id: number;
+        description: string;
+        quantity: Decimal;
+        unit: string | null;
+        unit_price: Decimal;
+        discount_amount: Decimal;
+        tax_rate: Decimal;
+        tax_amount: Decimal;
+        total_amount: Decimal;
+      }> = [];
+
+      // Calculate product amounts without using product.tax_rate.
+      for (const item of input.items) {
+        const product = productMap.get(item.product_id);
+
+        if (!product) {
+          throw new Error(
+            `Product ${item.product_id} not found`,
+          );
+        }
+
+        if (product.status !== 'ACTIVE') {
+          throw new Error(
+            `Product ${product.name} is inactive`,
+          );
+        }
+
+        const quantity = new Decimal(item.quantity);
+        const unitPrice = money(product.selling_price);
+        const discount = money(item.discount_amount);
+
+        if (!quantity.isFinite() || quantity.lte(0)) {
+          throw new Error(
+            `Invalid quantity for ${product.name}`,
+          );
+        }
+
+        if (!unitPrice.isFinite() || unitPrice.lt(0)) {
+          throw new Error(
+            `Invalid selling price for ${product.name}`,
+          );
+        }
+
+        if (!discount.isFinite() || discount.lt(0)) {
+          throw new Error(
+            `Invalid discount for ${product.name}`,
+          );
+        }
+
+        const grossAmount = money(
+          quantity.mul(unitPrice),
+        );
+
+        if (discount.gt(grossAmount)) {
+          throw new Error(
+            `Discount exceeds item amount for ${product.name}`,
+          );
+        }
+
+        const itemAmount = money(
+          grossAmount.minus(discount),
+        );
+
+        subtotal = subtotal.plus(itemAmount);
+        discountTotal = discountTotal.plus(discount);
+
+        // Store the applicable invoice GST rate on the item.
+        const itemTaxRate = isSameState
+          ? cgstRate.plus(sgstRate)
+          : igstRate;
+
+        // Informational line-level tax amount.
+        const itemTaxAmount = money(
+          itemAmount.mul(itemTaxRate).div(100),
+        );
+
+        calculatedItems.push({
+          product_id: Number(product.id),
+          description: String(
+            product.description || product.name,
+          ).trim(),
+          quantity,
+          unit: product.unit
+            ? String(product.unit)
+            : null,
+          unit_price: unitPrice,
+          discount_amount: discount,
+          tax_rate: itemTaxRate,
+          tax_amount: itemTaxAmount,
+          total_amount: itemAmount,
+        });
+      }
+
+      subtotal = money(subtotal);
+      discountTotal = money(discountTotal);
+
+      // Calculate invoice-level GST on the complete subtotal.
+      // This matches the quotation invoice calculation.
+      const cgstAmount = money(
+        subtotal.mul(cgstRate).div(100),
+      );
+
+      const sgstAmount = money(
+        subtotal.mul(sgstRate).div(100),
+      );
+
+      const igstAmount = money(
+        subtotal.mul(igstRate).div(100),
+      );
+
+      const taxAmount = money(
+        cgstAmount.plus(sgstAmount).plus(igstAmount),
+      );
+
+      const totalAmount = money(
+        subtotal.plus(taxAmount),
+      );
+
+      // Allocate next available IN number.
+      const [numberRows] = await connection.execute<RowDataPacket[]>(
+        `SELECT invoice_no
+         FROM invoices
+         WHERE invoice_no REGEXP '^IN-[0-9]+$'`,
+      );
+
+      const usedNumbers = new Set<number>();
+
+      for (const row of numberRows) {
+        const match = String(row.invoice_no).match(/^IN-(\d+)$/);
+
+        if (match) {
+          usedNumbers.add(Number(match[1]));
+        }
+      }
+
+      let nextNumber = 1;
+
+      while (usedNumbers.has(nextNumber)) {
+        nextNumber++;
+      }
+
+      //const invoiceNo = `IN-${String(nextNumber).padStart(5, '0')}`;
+
+      const invoiceNo = await getNextDocumentNumber( connection, 'IN', input.invoice_date, );
+
+      // Insert direct invoice. quotation_id is NULL.
+      const [insertResult] = await connection.execute<ResultSetHeader>(
+        `INSERT INTO invoices (
+          invoice_no,
+          customer_id,
+          quotation_id,
+          invoice_date,
+          due_date,
+          subtotal,
+          discount_amount,
+          cgst_rate,
+          sgst_rate,
+          igst_rate,
+          cgst_amount,
+          sgst_amount,
+          igst_amount,
+          tax_amount,
+          total_amount,
+          status,
+          notes,
+          created_by
+        ) VALUES (
+          ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+          'DRAFT', ?, ?
+        )`,
+        [
+          invoiceNo,
+          input.customer_id,
+          input.invoice_date,
+          input.due_date || null,
+          subtotal.toFixed(2),
+          discountTotal.toFixed(2),
+          cgstRate.toFixed(2),
+          sgstRate.toFixed(2),
+          igstRate.toFixed(2),
+          cgstAmount.toFixed(2),
+          sgstAmount.toFixed(2),
+          igstAmount.toFixed(2),
+          taxAmount.toFixed(2),
+          totalAmount.toFixed(2),
+          input.notes ?? null,
+          userId,
+        ],
+      );
+
+      const invoiceId = insertResult.insertId;
+
+      // Insert invoice items.
+      for (const item of calculatedItems) {
+        await connection.execute(
+          `INSERT INTO invoice_items (
+            invoice_id,
+            product_id,
+            description,
+            quantity,
+            unit,
+            unit_price,
+            discount_amount,
+            tax_rate,
+            tax_amount,
+            total_amount
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            invoiceId,
+            item.product_id,
+            item.description,
+            item.quantity.toFixed(3),
+            item.unit,
+            item.unit_price.toFixed(2),
+            item.discount_amount.toFixed(2),
+            item.tax_rate.toFixed(2),
+            item.tax_amount.toFixed(2),
+            item.total_amount.toFixed(2),
+          ],
+        );
+      }
+
+      await connection.commit();
+      transactionStarted = false;
+
+      return {
+        id: invoiceId,
+        invoice_no: invoiceNo,
+        customer_id: input.customer_id,
+        quotation_id: null,
+        subtotal: subtotal.toFixed(2),
+        discount_amount: discountTotal.toFixed(2),
+        cgst_rate: cgstRate.toFixed(2),
+        sgst_rate: sgstRate.toFixed(2),
+        igst_rate: igstRate.toFixed(2),
+        cgst_amount: cgstAmount.toFixed(2),
+        sgst_amount: sgstAmount.toFixed(2),
+        igst_amount: igstAmount.toFixed(2),
+        tax_amount: taxAmount.toFixed(2),
+        total_amount: totalAmount.toFixed(2),
+        status: 'DRAFT',
+      };
+    } catch (error) {
+      if (transactionStarted) {
+        await connection.rollback();
+      }
+
+      throw error;
+    } finally {
+      if (namedLockAcquired) {
+        await connection.execute(
+          `SELECT RELEASE_LOCK('invoice_number_allocator')`,
+        );
+      }
+
+      connection.release();
+    }
+  }
+
+
   static async delete(id: number) {
     const connection = await db.getConnection();
 
@@ -446,4 +897,49 @@ export class InvoiceModel {
       connection.release();
     }
   }
+
+  static async issue(id: number) {
+    const connection = await db.getConnection();
+
+    try {
+      await connection.beginTransaction();
+
+      const [rows] = await connection.execute<RowDataPacket[]>(
+        `SELECT id, invoice_no, status
+        FROM invoices
+        WHERE id = ?
+        FOR UPDATE`,
+        [id],
+      );
+
+      if (!rows.length) {
+        throw new Error('Invoice not found');
+      }
+
+      if (rows[0].status !== 'DRAFT') {
+        throw new Error('Only draft invoices can be issued');
+      }
+
+      await connection.execute(
+        `UPDATE invoices
+        SET status = 'UNPAID'
+        WHERE id = ?`,
+        [id],
+      );
+
+      await connection.commit();
+
+      return {
+        id: Number(rows[0].id),
+        invoice_no: rows[0].invoice_no,
+        status: 'UNPAID',
+      };
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
 }

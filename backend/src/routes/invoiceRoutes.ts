@@ -10,6 +10,7 @@ import {
 import {
   createInvoiceSchema,
   invoiceIdParamsSchema,
+  createDirectInvoiceSchema,
 } from '../validators/invoiceValidator';
 
 const router = Router();
@@ -29,6 +30,12 @@ router.post(
   InvoiceController.create,
 );
 
+router.post(
+  '/direct',
+  validate(createDirectInvoiceSchema),
+  InvoiceController.createDirect,
+);
+
 router.get(
   '/:id/pdf',
   validateParams(invoiceIdParamsSchema),
@@ -45,6 +52,12 @@ router.delete(
   '/:id',
   validateParams(invoiceIdParamsSchema),
   InvoiceController.delete,
+);
+
+router.patch(
+  '/:id/issue',
+  validateParams(invoiceIdParamsSchema),
+  InvoiceController.issue,
 );
 
 export default router;

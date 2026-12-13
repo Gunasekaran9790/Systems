@@ -2,15 +2,7 @@
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Users,
-  UserRound,
-  Package,
-  X,
-  ChevronDown,
-  UserPlus,
-  List,
-  Building2,
+  LayoutDashboard,Users,UserRound,Package,X,ChevronDown,UserPlus,List,Building2,SquareChartGantt,SquareKanbanPlus,File,FilePlusCorner,ReceiptIndianRupee,IndianRupee,ChartNoAxesCombined
 } from "lucide-react";
 
 type SidebarProps = {
@@ -19,15 +11,15 @@ type SidebarProps = {
 };
 
 const menus = [
-  {
-    label: "Users",
-    path: "/users",
-    icon: Users,
-    children: [
-      { label: "All Users", path: "/users", icon: List, end: true },
-      { label: "Add User", path: "/users/add", icon: UserPlus },
-    ],
-  },
+  // {
+  //   label: "Users",
+  //   path: "/users",
+  //   icon: Users,
+  //   children: [
+  //     { label: "All Users", path: "/users", icon: List, end: true },
+  //     { label: "Add User", path: "/users/add", icon: UserPlus },
+  //   ],
+  // },
   {
     label: "Customers",
     path: "/customers",
@@ -67,7 +59,7 @@ const menus = [
   {
     label: "Quotation",
     path: "/quotations",
-    icon: Package,
+    icon: SquareChartGantt,
     children: [
       {
         label: "All Quotations",
@@ -78,14 +70,14 @@ const menus = [
       {
         label: "Add Quotation",
         path: "/quotations/add",
-        icon: Package,
+        icon: SquareKanbanPlus,
       },
     ],
   },
   {
     label: "Invoices",
     path: "/invoices",
-    icon: Package,
+    icon: File,
     children: [
       {
         label: "All Invoices",
@@ -96,14 +88,19 @@ const menus = [
       {
         label: "Add Invoice",
         path: "/invoices/add",
-        icon: Package,
+        icon: FilePlusCorner,
+      },
+      {
+        label: "Add Direct Invoice",
+        path: "/invoices/direct",
+        icon: FilePlusCorner,
       },
     ],
   },
   {
     label: "Payments",
     path: "/payments",
-    icon: Package,
+    icon: ReceiptIndianRupee,
     children: [
       {
         label: "All Payments",
@@ -114,7 +111,32 @@ const menus = [
       {
         label: "Add Payment",
         path: "/payments/add",
-        icon: Package,
+        icon: IndianRupee,
+      },
+    ],
+  },
+  {
+    label: "Reports",
+    path: "/reports",
+    icon: ChartNoAxesCombined,
+    children: [
+      {
+        label: "Quotation Reports",
+        path: "/reports/quotations",
+        icon: List,
+        end: true,
+      },
+      {
+        label: "Invoice Reports",
+        path: "/reports/invoices",
+        icon: File,
+        end: true,
+      },
+      {
+        label: "Payment Reports",
+        path: "/reports/payments",
+        icon: IndianRupee,
+        end: true,
       },
     ],
   },

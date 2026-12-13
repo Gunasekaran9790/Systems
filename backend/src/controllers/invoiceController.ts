@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { InvoiceModel } from '../models/invoiceModel';
 import { InvoicePDFService } from '../utils/invoicePdfService';
 
@@ -146,6 +146,38 @@ export class InvoiceController {
     }
   }
 
+  static async issue(req: Request, res: Response) {
+    try {
+      const id = Number(req.params.id);
+
+      const invoice = await InvoiceModel.issue(id);
+
+      return res.json({
+        success: true,
+        message: `Invoice ${invoice.invoice_no} issued successfully`,
+        data: invoice,
+      });
+    } catch (error) {
+      console.error('Issue invoice error:', error);
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Unable to issue invoice';
+
+      const statusCode =
+        message === 'Invoice not found' ||
+        message === 'Only draft invoices can be issued'
+          ? 400
+          : 500;
+
+      return res.status(statusCode).json({
+        success: false,
+        message,
+      });
+    }
+  }
+
   static async generatePDF(req: Request, res: Response) {
     try {
       const id = Number(req.params.id);
@@ -179,4 +211,57 @@ export class InvoiceController {
       });
     }
   }
+
+  //Direct Invoice Creation
+  // Direct Invoice Creation
+  static async createDirect(
+    req: Request,
+    res: Response,
+  ) {
+    try {
+      const userId = req.session.userId;
+
+      if (!userId) {
+        return res.status(401).json({
+          success: false,
+          message: 'Please login to continue.',
+        });
+      }
+
+      const invoice = await InvoiceModel.createDirect(
+        req.body,
+        Number(userId),
+      );
+
+      return res.status(201).json({
+        success: true,
+        message: 'Direct invoice created successfully.',
+        data: invoice,
+      });
+    } catch (error) {
+      console.error('Create direct invoice error:', error);
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'Failed to create direct invoice.';
+
+      const statusCode =
+        message.includes('not found') ||
+        message.includes('invalid') ||
+        message.includes('configure') ||
+        message.includes('cannot') ||
+        message.includes('must') ||
+        message.includes('already exists')
+          ? 400
+          : 500;
+
+      return res.status(statusCode).json({
+        success: false,
+        message,
+      });
+    }
+  }
+
+
 }

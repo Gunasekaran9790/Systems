@@ -7,6 +7,7 @@ import {
   getInvoices,
   downloadInvoicePDF,
   previewInvoicePDF,
+  issueInvoice,
 } from '../../api/invoiceAPI';
 
 import type {
@@ -45,6 +46,8 @@ export default function InvoiceList() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  const [issuingId, setIssuingId] = useState<number | null>(null);
 
   const loadInvoices = async () => {
     try {
@@ -104,6 +107,33 @@ export default function InvoiceList() {
       setCurrentPage(totalPages);
     }
   }, [totalPages, currentPage]);
+
+  const handleIssueInvoice = async (invoice: Invoice) => {
+    if (invoice.status !== 'DRAFT') {
+      setError('Only draft invoices can be issued.');
+      return;
+    }
+
+    if (!window.confirm(`Issue invoice ${invoice.invoice_no}?`)) {
+      return;
+    }
+
+    try {
+      setIssuingId(invoice.id);
+      setError('');
+
+      await issueInvoice(invoice.id);
+      await loadInvoices();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to issue invoice.',
+      );
+    } finally {
+      setIssuingId(null);
+    }
+  };
 
   const remove = async (invoice: Invoice) => {
     if (invoice.status !== 'DRAFT') {
@@ -209,9 +239,9 @@ export default function InvoiceList() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6-">
       {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="text-left mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">All Invoices</h2>
 
@@ -318,6 +348,27 @@ export default function InvoiceList() {
                     >
                       View
                     </Link>
+
+                    {invoice.status === 'DRAFT' && (
+                      <button
+                        type="button"
+                        onClick={() => handleIssueInvoice(invoice)}
+                        disabled={issuingId === invoice.id}
+                        className="text-green-600 hover:underline disabled:opacity-50"
+                      >
+                        {issuingId === invoice.id ? 'Issuing...' : 'Issue Invoice'}
+                      </button>
+                    )}
+
+                    {(invoice.status === 'UNPAID' ||
+                      invoice.status === 'PARTIALLY_PAID') && (
+                      <Link
+                        to="/payments/add"
+                        className="text-green-600 hover:underline"
+                      >
+                        Record Payment
+                      </Link>
+                    )}
 
                     {invoice.status === 'DRAFT' && (
                       <button

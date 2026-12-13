@@ -1,5 +1,5 @@
 
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { PaymentModel } from '../models/paymentModel';
 
 export class PaymentController {
@@ -10,12 +10,13 @@ export class PaymentController {
 
   static async create(req: Request, res: Response) {
     try {
-      const userId = (req as any).user?.id;
+      // const userId = (req as any).user?.id;
+      const userId = req.session.userId;
 
       if (!userId) {
         return res.status(401).json({
           success: false,
-          message: 'Unauthorized',
+          message: 'Please login to continue',
         });
       }
 
@@ -197,4 +198,28 @@ export class PaymentController {
       });
     }
   }
+
+  /* Get customer based on the invoice pending amount */
+  static async getCustomersWithPendingInvoices(
+    req: Request,
+    res: Response
+  ) {
+    try {
+      const customers =
+        await PaymentModel.getCustomersWithPendingInvoices();
+
+      return res.json({
+        success: true,
+        data: customers,
+      });
+    } catch (error) {
+      console.error('Get customers with pending invoices error:', error);
+
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to load customers with pending invoices',
+      });
+    }
+  }
+
 }

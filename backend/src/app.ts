@@ -1,3 +1,4 @@
+import type { Request, Response, NextFunction } from 'express';
 import express from 'express';
 import apiRoutes from './routes';
 import session from 'express-session'
@@ -10,6 +11,7 @@ import multer from 'multer';
 import quotationRoutes from './routes/quotationRoutes';
 import invoiceRoutes from './routes/invoiceRoutes';
 import paymentRoutes from './routes/paymentRoutes';
+import reportRoutes from './routes/reportRoutes';
 
 const app = express();
 
@@ -78,6 +80,9 @@ app.use('/api/v1/invoices', invoiceRoutes);
 
 //Payment
 app.use('/api/v1/payments', paymentRoutes);
+
+//Report
+app.use('/api/v1/reports', reportRoutes);
 
 // Handle Multer and other errors.
 app.use(

@@ -6,23 +6,11 @@ import type {
   PaymentMethod,
   PendingInvoice,
   PaymentAllocationInput,
+  PaymentCustomer,
 } from '../../api/paymentApi';
-
-// Adjust this import to match your existing customer API.
-//import { customerApi } from '../../api/customerApi';
 
 import { getCustomers } from '../../api/customerAPI';
 import type { Customer } from '../../types/customerTypes';
-
-// interface Customer {
-//   id: number;
-//   name: string;
-// }
-
-interface CustomerResponse {
-  success: boolean;
-  data: Customer[];
-}
 
 const paymentMethods: PaymentMethod[] = [
   'CASH',
@@ -43,7 +31,11 @@ const formatCurrency = (value: number | string) =>
 export default function PaymentForm() {
   const navigate = useNavigate();
 
-  const [customers, setCustomers] = useState<Customer[]>([]);
+  // =========================================
+  // STATE
+  // =========================================
+
+ // const [customers, setCustomers] = useState<Customer[]>([]);
   const [invoices, setInvoices] = useState<PendingInvoice[]>([]);
 
   const [customerId, setCustomerId] = useState('');
@@ -65,24 +57,61 @@ export default function PaymentForm() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
+  const [customers, setCustomers] = useState<PaymentCustomer[]>([]);
+
   // =========================================
   // LOAD CUSTOMERS
   // =========================================
 
-  useEffect(() => {
+  
+// useEffect(() => {
+//   const loadCustomers = async () => {
+//     try {
+//       setLoadingCustomers(true);
+//       setError('');
+
+//       const response = await getCustomers();
+
+//       console.log('Customer API response:', response);
+
+//       setCustomers(response.customers || []);
+
+//     } catch (err: unknown) {
+//       console.error('Customer loading error:', err);
+
+//       setError(
+//         err instanceof Error
+//           ? err.message
+//           : 'Failed to load customers'
+//       );
+//     } finally {
+//       setLoadingCustomers(false);
+//     }
+//   };
+
+//   loadCustomers();
+// }, []);
+
+useEffect(() => {
   const loadCustomers = async () => {
     try {
       setLoadingCustomers(true);
+      setError('');
 
-      const response = await getCustomers();
+      const response =
+        await paymentApi.getCustomersWithPendingInvoices();
 
       if (!response.success) {
-        throw new Error('Failed to load customers');
+        throw new Error('Failed to load eligible customers');
       }
 
       setCustomers(response.data || []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load customers');
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to load customers'
+      );
     } finally {
       setLoadingCustomers(false);
     }
@@ -91,45 +120,69 @@ export default function PaymentForm() {
   loadCustomers();
 }, []);
 
+
   // =========================================
   // LOAD CUSTOMER PENDING INVOICES
   // =========================================
 
   useEffect(() => {
-    if (!customerId) {
+  if (!customerId) {
+    setInvoices([]);
+    setAllocations({});
+    return;
+  }
+
+  let active = true;
+
+  const loadInvoices = async () => {
+    try {
+      setLoadingInvoices(true);
+      setError('');
       setInvoices([]);
       setAllocations({});
-      return;
-    }
 
-    const loadInvoices = async () => {
-      try {
-        setLoadingInvoices(true);
-        setError('');
-        setAllocations({});
+      console.log('Selected customer ID:', customerId);
 
-        const response = await paymentApi.getPendingInvoices({
-          customer_id: Number(customerId),
-          page: 1,
-          limit: 100,
-        });
+      const response = await paymentApi.getPendingInvoices({
+        customer_id: Number(customerId),
+        page: 1,
+        limit: 100,
+      });
 
-        if (!response.success) {
-          throw new Error(
-            response.message || 'Failed to load invoices'
-          );
-        }
+      console.log('Pending invoices API response:', response);
 
+      if (!response.success) {
+        throw new Error(
+          response.message || 'Failed to load outstanding invoices'
+        );
+      }
+
+      if (active) {
         setInvoices(response.data || []);
-      } catch (err: any) {
-        setError(err.message || 'Failed to load pending invoices');
-      } finally {
+      }
+    } catch (err: unknown) {
+      console.error('Pending invoices error:', err);
+
+      if (active) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Failed to load outstanding invoices'
+        );
+      }
+    } finally {
+      if (active) {
         setLoadingInvoices(false);
       }
-    };
+    }
+  };
 
-    loadInvoices();
-  }, [customerId]);
+  loadInvoices();
+
+  return () => {
+    active = false;
+  };
+}, [customerId]);
 
   // =========================================
   // CALCULATE TOTALS
@@ -201,7 +254,9 @@ export default function PaymentForm() {
   // VALIDATE AND SAVE PAYMENT
   // =========================================
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     try {
@@ -233,7 +288,7 @@ export default function PaymentForm() {
             amount: value,
           }));
 
-      // Validate each allocation against its current pending balance
+      // Validate allocations against current invoice balances.
       for (const allocation of paymentAllocations) {
         const invoice = invoices.find(
           (item) => item.id === allocation.invoice_id
@@ -257,7 +312,7 @@ export default function PaymentForm() {
       const response = await paymentApi.create({
         customer_id: Number(customerId),
         payment_date: paymentDate,
-        amount: amount,
+        amount,
         payment_method: paymentMethod,
         reference_no: referenceNo || null,
         notes: notes || null,
@@ -275,8 +330,14 @@ export default function PaymentForm() {
           message: 'Payment created successfully',
         },
       });
-    } catch (err: any) {
-      setError(err.message || 'Failed to create payment');
+    } catch (err: unknown) {
+      console.error('Payment creation error:', err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to create payment'
+      );
     } finally {
       setSaving(false);
     }
@@ -287,16 +348,13 @@ export default function PaymentForm() {
   // =========================================
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6- space-y-6">
 
       {/* HEADER */}
 
-      <div className="flex items-center justify-between">
+      <div className="text-left flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-800">
-            Create Customer Payment
-          </h1>
-
+          <h2 className="text-xl font-semibold"> Create Customer Payment </h2>
           <p className="text-sm text-gray-500 mt-1">
             Record a customer payment and allocate it to invoices
           </p>
@@ -310,6 +368,8 @@ export default function PaymentForm() {
           Back
         </button>
       </div>
+
+      {/* ERROR */}
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg">
@@ -329,6 +389,8 @@ export default function PaymentForm() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
+            {/* CUSTOMER */}
+
             <div>
               <label className="block text-sm font-medium mb-1">
                 Customer *
@@ -344,16 +406,23 @@ export default function PaymentForm() {
                 <option value="">
                   {loadingCustomers
                     ? 'Loading customers...'
-                    : 'Select customer'}
+                    : customers.length === 0
+                      ? 'No customers available'
+                      : 'Select customer'}
                 </option>
 
                 {customers.map((customer) => (
-                  <option key={customer.id} value={customer.id}>
+                  <option
+                    key={customer.id}
+                    value={customer.id}
+                  >
                     {customer.name}
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* PAYMENT DATE */}
 
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -368,6 +437,8 @@ export default function PaymentForm() {
                 className="w-full border rounded-lg px-3 py-2"
               />
             </div>
+
+            {/* PAYMENT AMOUNT */}
 
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -385,6 +456,8 @@ export default function PaymentForm() {
                 className="w-full border rounded-lg px-3 py-2"
               />
             </div>
+
+            {/* PAYMENT METHOD */}
 
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -406,6 +479,8 @@ export default function PaymentForm() {
               </select>
             </div>
 
+            {/* REFERENCE NUMBER */}
+
             <div>
               <label className="block text-sm font-medium mb-1">
                 Reference Number
@@ -420,6 +495,8 @@ export default function PaymentForm() {
                 className="w-full border rounded-lg px-3 py-2"
               />
             </div>
+
+            {/* NOTES */}
 
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -457,7 +534,11 @@ export default function PaymentForm() {
 
             <button
               type="button"
-              disabled={!customerId || !paymentAmount || invoices.length === 0}
+              disabled={
+                !customerId ||
+                !paymentAmount ||
+                invoices.length === 0
+              }
               onClick={handleAutoAllocate}
               className="px-3 py-2 text-sm border rounded-lg hover:bg-gray-50 disabled:opacity-50"
             >
@@ -521,7 +602,7 @@ export default function PaymentForm() {
                       </td>
 
                       <td className="px-3 py-3">
-                        {new Date(invoice.invoice_date).toLocaleDateString('en-IN')}
+                        {invoice.invoice_date?.slice(0, 10) || '-'}
                       </td>
 
                       <td className="px-3 py-3 text-right">

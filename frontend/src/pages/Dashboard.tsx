@@ -1,3 +1,36 @@
+export default function Dashboard() {
+  return (
+    <section>
+      <h2 className="text-2xl font-bold text-slate-900">
+        Dashboard
+      </h2>
+
+      <p className="mt-2 text-slate-500">
+        Welcome back! Here is your dashboard overview.
+      </p>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {[
+          { label: "Total Users", value: "48" },
+          { label: "Active Sessions", value: "12" },
+          { label: "Notifications", value: "3" },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="rounded-xl border border-slate-200
+              bg-white p-6 shadow-sm"
+          >
+            <p className="text-sm text-slate-500">{item.label}</p>
+            <p className="mt-3 text-3xl font-bold text-slate-900">
+              {item.value}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // import { useEffect, useState } from 'react'
 // import { useNavigate } from 'react-router-dom'
 // import { getCurrentUser } from '../api/loginAPI'
@@ -65,37 +98,3 @@
 // }
 
 // export default Dashboard
-
-
-export default function Dashboard() {
-  return (
-    <section>
-      <h2 className="text-2xl font-bold text-slate-900">
-        Dashboard
-      </h2>
-
-      <p className="mt-2 text-slate-500">
-        Welcome back! Here is your dashboard overview.
-      </p>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[
-          { label: "Total Users", value: "48" },
-          { label: "Active Sessions", value: "12" },
-          { label: "Notifications", value: "3" },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="rounded-xl border border-slate-200
-              bg-white p-6 shadow-sm"
-          >
-            <p className="text-sm text-slate-500">{item.label}</p>
-            <p className="mt-3 text-3xl font-bold text-slate-900">
-              {item.value}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}

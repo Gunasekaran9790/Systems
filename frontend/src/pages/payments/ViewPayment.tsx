@@ -23,7 +23,7 @@ const formatDate = (value: string) => {
   return `${day}/${month}/${year}`;
 };
 
-export default function PaymentDetailsPage() {
+export default function ViewPayment() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -102,15 +102,13 @@ export default function PaymentDetailsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6- space-y-6">
 
       {/* HEADER */}
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print:hidden">
+      <div className="text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 print:hidden">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-800">
-            Payment Details
-          </h1>
+          <h2 className="text-xl font-semibold">Payment Details</h2>
 
           <p className="text-sm text-gray-500 mt-1">
             Payment No: {payment.payment_no}

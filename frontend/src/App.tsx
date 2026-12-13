@@ -53,6 +53,11 @@ import ViewInvoice from './pages/invocies/ViewInvoice';
 import PaymentList from './pages/payments/PaymentList';
 import PaymentForm from './pages/payments/PaymentForm';
 import ViewPayment from './pages/payments/ViewPayment';
+import DirectInvoiceForm from './pages/invocies/DirectInvoiceForm';
+
+import QuotationReport from './pages/reports/QuotationReport';
+import InvoiceReport from './pages/reports/InvoiceReport';
+import PaymentReport from './pages/reports/PaymentReport';
 
 
 import SignUp from "./pages/auth/SignUp";
@@ -93,10 +98,15 @@ function App() {
             <Route path="/invoices/add" element={<InvoiceForm />} />
             <Route path="/invoices/view/:id" element={<ViewInvoice />} />
             <Route path="/invoices/edit/:id" element={<InvoiceForm />}/>
+            <Route path="/invoices/direct" element={<DirectInvoiceForm />} />
 
             <Route path="/payments" element={<PaymentList />} />
             <Route path="/payments/add" element={<PaymentForm />} />
             <Route path="/payments/view/:id" element={<ViewPayment />} />
+
+            <Route path="/reports/quotations" element={<QuotationReport />} />
+            <Route path="/reports/invoices" element={<InvoiceReport />} />
+            <Route path="/reports/payments" element={<PaymentReport />} />
 
           </Route>
         </Route>

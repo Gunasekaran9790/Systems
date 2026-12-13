@@ -88,3 +88,32 @@ export interface InvoiceFormData {
   due_date: string | null;
   notes: string;
 }
+
+// Direct Invoice Types
+
+export interface DirectInvoiceItemInput {
+  product_id: number;
+  quantity: string;
+  discount_amount: string;
+}
+
+export interface DirectInvoiceFormData {
+  customer_id: number;
+  invoice_date: string;
+  due_date: string | null;
+  notes: string;
+  cgst_rate: number;
+  sgst_rate: number;
+  igst_rate: number;
+  items: DirectInvoiceItemInput[];
+}
+
+export interface DirectInvoiceResponse {
+  success: boolean;
+  message: string;
+  data: {
+    id: number;
+    invoice_no: string;
+    total_amount: number | string;
+  };
+}
