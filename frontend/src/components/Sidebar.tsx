@@ -123,7 +123,7 @@ const menus = [
       {
         label: "Quotation Reports",
         path: "/reports/quotations",
-        icon: List,
+        icon: SquareChartGantt,
         end: true,
       },
       {

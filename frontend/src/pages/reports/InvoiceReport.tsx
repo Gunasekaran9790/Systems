@@ -1,10 +1,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { getInvoiceReport } from '../../api/reportAPI';
-import type {
-  InvoiceReportRow,
-  ReportPagination,
-} from '../../api/reportAPI';
+import type { InvoiceReportRow, ReportPagination, } from '../../api/reportAPI';
+import { exportAllPages } from '../../utils/exportCSV';
+import type { CsvColumn } from '../../utils/exportCSV';
 
 const formatCurrency = (value: number | string | null | undefined) =>
   new Intl.NumberFormat('en-IN', {
@@ -29,6 +28,31 @@ const statusStyle = (status: string) => {
   return styles[status] || 'bg-gray-100 text-gray-700';
 };
 
+const invoiceCsvColumns: CsvColumn<InvoiceReportRow>[] = [
+  { header: 'Invoice Number', key: 'invoice_no' },
+  {
+    header: 'Invoice Date',
+    key: 'invoice_date',
+    format: (value) => value ? String(value).split('T')[0] : '',
+  },
+  {
+    header: 'Due Date',
+    key: 'due_date',
+    format: (value) => value ? String(value).split('T')[0] : '',
+  },
+  { header: 'Customer Code', key: 'customer_code' },
+  { header: 'Customer Name', key: 'customer_name' },
+  { header: 'Invoice Type', key: 'invoice_type' },
+  { header: 'Quotation Number', key: 'quotation_no' },
+  { header: 'Subtotal', key: 'subtotal' },
+  { header: 'Discount', key: 'discount_amount' },
+  { header: 'Tax', key: 'tax_amount' },
+  { header: 'Total Amount', key: 'total_amount' },
+  { header: 'Paid Amount', key: 'paid_amount' },
+  { header: 'Outstanding Amount', key: 'outstanding_amount' },
+  { header: 'Status', key: 'status' },
+];
+
 export default function InvoiceReport() {
   const [invoices, setInvoices] = useState<InvoiceReportRow[]>([]);
   const [pagination, setPagination] = useState<ReportPagination | null>(null);
@@ -43,6 +67,33 @@ export default function InvoiceReport() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportCSV = async () => {
+    try {
+      setExporting(true);
+
+      await exportAllPages(
+        (page, limit) =>
+          getInvoiceReport({
+            from_date: fromDate || undefined,
+            to_date: toDate || undefined,
+            search: search.trim() || undefined,
+            status: status || undefined,
+            page,
+            limit,
+          }),
+        invoiceCsvColumns,
+        'invoice-report.csv',
+      );
+    } catch (error) {
+      console.error('Invoice CSV export error:', error);
+      alert(error instanceof Error ? error.message : 'Failed to export invoice report');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const loadReport = useCallback(async () => {
     try {
@@ -87,11 +138,11 @@ export default function InvoiceReport() {
   const totalRecords = pagination?.total || 0;
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">
+    <div className="space-y-6 p-6-">
+      <div className="text-left">
+        <h2 className="text-xl font-semibold">
           Invoice Reports
-        </h1>
+        </h2>
         <p className="mt-1 text-sm text-gray-500">
           View invoice totals, payments received and outstanding balances.
         </p>
@@ -169,7 +220,18 @@ export default function InvoiceReport() {
           </div>
         </div>
 
-        <div className="mt-4 flex justify-end">
+        {/* Filter Actions */}
+        <div className="mt-4 flex flex-wrap justify-between gap-3">
+
+          <button
+          type="button"
+          onClick={handleExportCSV}
+          disabled={exporting || loading || !invoices.length}
+          className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {exporting ? 'Exporting...' : 'Export CSV'}
+        </button>
+
           <button
             type="button"
             onClick={resetFilters}
@@ -178,6 +240,7 @@ export default function InvoiceReport() {
             Reset Filters
           </button>
         </div>
+        
       </div>
 
       {/* Report Table */}

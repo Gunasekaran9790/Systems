@@ -316,7 +316,7 @@ export default function CustomerForm() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl text-left">
+    <div className="mx-auto max-w-5xl- text-left">
 
       <h2 className="mb-6 text-xl font-semibold">
         {isEdit ? 'Edit Customer' : 'Add Customer'}
@@ -324,7 +324,7 @@ export default function CustomerForm() {
 
       <form
         onSubmit={handleSubmit}
-        className="mt-6 space-y-6 rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-800"
+        className="mt-6 space-y-6 rounded-lg border border-gray-200 shadow-sm bg-white p-6 dark:border-gray-800"
       >
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -334,7 +334,7 @@ export default function CustomerForm() {
               <div>
                 <label
                   htmlFor={field.name}
-                  className="mb-1 block text-[14px] font-medium text-gray-800"
+                  className="mb-1 block text-sm font-medium text-gray-700"
                 >
                   {field.label}
                   {'required' in field && field.required && (
@@ -350,7 +350,7 @@ export default function CustomerForm() {
                   maxLength={'maxLength' in field ? field.maxLength : undefined}
                   value={form[field.name]}
                   onChange={handleChange}
-                  className="w-full rounded-md border px-3 py-2 border-gray-200 text-[15px]"
+                  className="w-full rounded-md border px-3 py-2 border-gray-300 text-[15px]"
                 />
               </div>
 
@@ -359,7 +359,7 @@ export default function CustomerForm() {
                 <div>
                   <label
                     htmlFor="state"
-                    className="mb-1 block text-[14px] font-medium text-gray-800"
+                    className="mb-1 block text-sm font-medium text-gray-700"
                   >
                     State <span className="text-red-600">*</span>
                   </label>
@@ -370,7 +370,7 @@ export default function CustomerForm() {
                     value={form.state}
                     onChange={handleChange}
                     required
-                    className="w-full rounded-md border px-3 py-2 border-gray-200 text-[15px]"
+                    className="w-full rounded-md border px-3 py-2 border-gray-300 text-[15px]"
                   >
                     <option value="">Select State</option>
 
@@ -387,7 +387,7 @@ export default function CustomerForm() {
 
           {/* Status dropdown */}
           <div>
-            <label htmlFor="status" className="mb-1 block text-[14px] font-medium">
+            <label htmlFor="status" className="mb-1 block text-sm font-medium text-gray-700">
               Status
             </label>
 
@@ -396,7 +396,7 @@ export default function CustomerForm() {
               name="status"
               value={form.status}
               onChange={handleChange}
-              className="w-full rounded-md border px-3 py-2 border-gray-200 text-[15px]"
+              className="w-full rounded-md border px-3 py-2 border-gray-300 text-[15px]"
             >
               <option value="ACTIVE">Active</option>
               <option value="INACTIVE">Inactive</option>
@@ -432,7 +432,7 @@ export default function CustomerForm() {
             type="button"
             disabled={saving}
             onClick={() => navigate('/customers')}
-            className="rounded-md border px-5 py-2 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border px-5 py-2 hover:bg-gray-100 border-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>

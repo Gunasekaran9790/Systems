@@ -156,7 +156,7 @@ export default function CustomersList() {
       </div>
 
       {/* Search and count */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-gray-300">
         <input
           type="search"
           placeholder="Search customers..."
@@ -166,7 +166,7 @@ export default function CustomersList() {
             setSearch(e.target.value);
             setCurrentPage(1);
           }}
-          className="w-full rounded-md border px-3 py-2 md:w-80"
+          className="w-full rounded-md border px-3 py-2 md:w-80 border-gray-300"
         />
 
         <span className="text-sm text-gray-500">
@@ -184,8 +184,8 @@ export default function CustomersList() {
       )}
 
       {/* Customer table */}
-      <div className="overflow-x-auto rounded-lg border bg-white">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm bg-white">
+        <table className="w-full text-left text-sm ">
           <thead className="bg-gray-100 text-gray-700">
             <tr>
               <th className="whitespace-nowrap p-3">#</th>
@@ -200,7 +200,7 @@ export default function CustomersList() {
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {/* {filteredCustomers.map((customer, index) => { */}
             {paginatedCustomers.map((customer, index) => {
               const busy =
@@ -345,7 +345,7 @@ export default function CustomersList() {
                 setItemsPerPage(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="rounded-md border px-2 py-1"
+              className="rounded-md border px-2 py-1 border-gray-300"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>

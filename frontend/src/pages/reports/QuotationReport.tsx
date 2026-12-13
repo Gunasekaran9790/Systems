@@ -159,13 +159,13 @@ export default function QuotationReport() {
   const totalRecords = pagination?.total || 0;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-6-">
 
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">
+      <div className="text-left">
+        <h2 className="text-xl font-semibold">
           Quotation Reports
-        </h1>
+        </h2>
 
         <p className="mt-1 text-sm text-gray-500">
           View and filter your quotation records.

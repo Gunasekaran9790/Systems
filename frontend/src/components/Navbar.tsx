@@ -45,7 +45,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
       <div className="flex items-center gap-2 sm:gap-4">
         <div className="relative">
-          <button
+          {/* <button
             type="button"
             aria-label="Notifications"
             aria-expanded={notificationsOpen}
@@ -57,14 +57,14 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           >
             <Bell size={21} />
             <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />
-          </button>
+          </button> */}
 
           {notificationsOpen && (
             <div className="absolute right-0 mt-2 w-64 rounded-xl
               border bg-white p-4 shadow-lg">
               <p className="font-semibold">Notifications</p>
               <p className="mt-2 text-sm text-slate-500">
-                You’re all caught up.
+                You're all caught up.
               </p>
             </div>
           )}

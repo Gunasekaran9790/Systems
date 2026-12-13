@@ -1,10 +1,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { getPaymentReport } from '../../api/reportAPI';
-import type {
-  PaymentReportRow,
-  ReportPagination,
-} from '../../api/reportAPI';
+import type { PaymentReportRow, ReportPagination, } from '../../api/reportAPI';
+import { exportAllPages } from '../../utils/exportCSV';
+import type { CsvColumn } from '../../utils/exportCSV';
 
 const formatCurrency = (value: number | string | null | undefined) =>
   new Intl.NumberFormat('en-IN', {
@@ -31,6 +30,23 @@ const paymentMethodLabel = (method: string) => {
   return labels[method] || method;
 };
 
+const paymentCsvColumns: CsvColumn<PaymentReportRow>[] = [
+  { header: 'Payment Number', key: 'payment_no' },
+  {
+    header: 'Payment Date',
+    key: 'payment_date',
+    format: (value) => value ? String(value).split('T')[0] : '',
+  },
+  { header: 'Customer Code', key: 'customer_code' },
+  { header: 'Customer Name', key: 'customer_name' },
+  { header: 'Payment Method', key: 'payment_method' },
+  { header: 'Reference Number', key: 'reference_no' },
+  { header: 'Payment Amount', key: 'amount' },
+  { header: 'Allocated Amount', key: 'allocated_amount' },
+  { header: 'Invoice Numbers', key: 'invoice_numbers' },
+  { header: 'Notes', key: 'notes' },
+];
+
 export default function PaymentReport() {
   const [payments, setPayments] = useState<PaymentReportRow[]>([]);
   const [pagination, setPagination] = useState<ReportPagination | null>(null);
@@ -45,6 +61,33 @@ export default function PaymentReport() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportCSV = async () => {
+    try {
+      setExporting(true);
+
+      await exportAllPages(
+        (page, limit) =>
+          getPaymentReport({
+            from_date: fromDate || undefined,
+            to_date: toDate || undefined,
+            search: search.trim() || undefined,
+            payment_method: paymentMethod || undefined,
+            page,
+            limit,
+          }),
+        paymentCsvColumns,
+        'payment-report.csv',
+      );
+    } catch (error) {
+      console.error('Payment CSV export error:', error);
+      alert(error instanceof Error ? error.message : 'Failed to export payment report');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const loadReport = useCallback(async () => {
     try {
@@ -89,11 +132,11 @@ export default function PaymentReport() {
   const totalRecords = pagination?.total || 0;
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800">
+    <div className="space-y-6 p-6-">
+      <div className="text-left">
+        <h2 className="text-xl font-semibold">
           Payment Reports
-        </h1>
+        </h2>
         <p className="mt-1 text-sm text-gray-500">
           View customer payments and their invoice allocations.
         </p>
@@ -173,8 +216,19 @@ export default function PaymentReport() {
           </div>
         </div>
 
-        <div className="mt-4 flex justify-end">
+        {/* Filter Actions */}
+        <div className="mt-4 flex flex-wrap justify-between gap-3">
+
           <button
+            type="button"
+            onClick={handleExportCSV}
+            disabled={exporting || loading || !payments.length}
+            className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {exporting ? 'Exporting...' : 'Export CSV'}
+          </button>
+
+            <button
             type="button"
             onClick={resetFilters}
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -182,6 +236,10 @@ export default function PaymentReport() {
             Reset Filters
           </button>
         </div>
+{/* 
+        <div className="mt-4 flex justify-end">
+          
+        </div> */}
       </div>
 
       {/* Report Table */}
