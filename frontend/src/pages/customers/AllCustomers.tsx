@@ -188,8 +188,8 @@ export default function CustomersList() {
               <th className="whitespace-nowrap p-3">Customer Name</th>
               <th className="whitespace-nowrap p-3">Company</th>
               <th className="whitespace-nowrap p-3">Phone</th>
-              <th className="whitespace-nowrap p-3">Email</th>
-              <th className="whitespace-nowrap p-3">City</th>
+              {/* <th className="whitespace-nowrap p-3">Email</th>
+              <th className="whitespace-nowrap p-3">City</th> */}
               <th className="whitespace-nowrap p-3">Status</th>
               <th className="whitespace-nowrap p-3 text-center">Actions</th>
             </tr>
@@ -226,13 +226,13 @@ export default function CustomersList() {
                     {customer.phone_1 || '-'}
                   </td>
 
-                  <td className="whitespace-nowrap p-3">
+                  {/* <td className="whitespace-nowrap p-3">
                     {customer.email || '-'}
                   </td>
 
                   <td className="whitespace-nowrap p-3">
                     {customer.city || '-'}
-                  </td>
+                  </td> */}
 
                   <td className="p-3">
                     <select

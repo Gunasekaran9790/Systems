@@ -276,7 +276,7 @@ export default function InvoiceList() {
             setCurrentPage(1);
           }}
           placeholder="Search invoice number or customer"
-          className="w-full rounded border p-2 md:max-w-sm"
+          className="w-full rounded border border-gray-300 p-2 md:max-w-sm"
         />
 
         <span className="text-sm text-gray-500">
@@ -285,22 +285,22 @@ export default function InvoiceList() {
       </div>
 
       {/* Invoice table */}
-      <div className="overflow-x-auto rounded border bg-white">
+      <div className="overflow-x-auto rounded-lg rounded border border-gray-200 shadow-sm bg-white">
         <table className="w-full min-w-[950px] text-sm">
-          <thead className="bg-gray-50">
+          <thead className="border-gray-200 bg-gray-50 text-gray-700">
             <tr>
               <th className="p-3 text-left">Invoice No</th>
               <th className="p-3 text-left">Quotation No</th>
               <th className="p-3 text-left">Customer</th>
               <th className="p-3 text-left">Invoice Date</th>
-              <th className="p-3 text-left">Due Date</th>
+              {/* <th className="p-3 text-left">Due Date</th> */}
               <th className="p-3 text-right">Total</th>
               <th className="p-3 text-left">Status</th>
               <th className="p-3 text-left">Actions</th>
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className='divide-gray-200'>
             {paginatedInvoices.map((invoice) => (
               <tr key={invoice.id} className="border-t">
                 <td className="p-3 font-medium">
@@ -324,11 +324,11 @@ export default function InvoiceList() {
                   {String(invoice.invoice_date).slice(0, 10)}
                 </td>
 
-                <td className="p-3">
+                {/* <td className="p-3">
                   {invoice.due_date
                     ? String(invoice.due_date).slice(0, 10)
                     : '-'}
-                </td>
+                </td> */}
 
                 <td className="p-3 text-right font-medium">
                   {formatAmount(invoice.total_amount)}
@@ -456,7 +456,7 @@ export default function InvoiceList() {
                 setItemsPerPage(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="rounded-md border px-2 py-1 text-sm"
+              className="rounded-md border border-gray-300 px-2 py-1 text-sm"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>
@@ -469,7 +469,7 @@ export default function InvoiceList() {
             type="button"
             disabled={currentPage === 1 || totalPages === 0}
             onClick={() => setCurrentPage((prev) => prev - 1)}
-            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40"
+            className="rounded-md border border-gray-300 px-3 py-1 text-sm disabled:opacity-40"
           >
             Previous
           </button>
@@ -479,7 +479,7 @@ export default function InvoiceList() {
               key={page}
               type="button"
               onClick={() => setCurrentPage(page)}
-              className={`rounded-md border px-3 py-1 text-sm ${
+              className={`rounded-md border px-3 py-1 text-sm border-gray-300 ${
                 currentPage === page
                   ? 'border-blue-600 bg-blue-600 text-white'
                   : 'hover:bg-gray-100'
@@ -493,7 +493,7 @@ export default function InvoiceList() {
             type="button"
             disabled={currentPage === totalPages || totalPages === 0}
             onClick={() => setCurrentPage((prev) => prev + 1)}
-            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40"
+            className="rounded-md border border-gray-300 px-3 py-1 text-sm disabled:opacity-40"
           >
             Next
           </button>

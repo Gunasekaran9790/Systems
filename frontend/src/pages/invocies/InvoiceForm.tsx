@@ -230,10 +230,10 @@ export default function InvoiceForm() {
 
       <form onSubmit={saveInvoice} className="space-y-6">
         {/* Invoice details */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">Invoice Details</h2>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3 text-left">
             <div className="relative">
               <label className="mb-1 block text-sm font-medium">
                 Accepted Quotation *
@@ -250,7 +250,7 @@ export default function InvoiceForm() {
                   }));
                 }}
                 placeholder="Search quotation number or customer"
-                className="w-full rounded border p-2"
+                className="w-full rounded border border-gray-300 p-2"
                 disabled={listLoading || quotationLoading}
               />
 
@@ -320,7 +320,7 @@ export default function InvoiceForm() {
                     invoice_date: e.target.value,
                   }))
                 }
-                className="w-full rounded border p-2"
+                className="w-full rounded border border-gray-300 p-2"
               />
 
               {errors.invoice_date && (
@@ -344,7 +344,7 @@ export default function InvoiceForm() {
                     due_date: e.target.value || null,
                   }))
                 }
-                className="w-full rounded border p-2"
+                className="w-full rounded border border-gray-300 p-2"
               />
 
               {errors.due_date && (
@@ -526,7 +526,7 @@ export default function InvoiceForm() {
         )}
 
         {/* Notes */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">Invoice Notes</h2>
 
           <textarea
@@ -540,7 +540,7 @@ export default function InvoiceForm() {
             }
             placeholder="Invoice notes"
             maxLength={5000}
-            className="w-full rounded border p-2"
+            className="w-full rounded border border-gray-300 p-2"
           />
         </section>
 
@@ -548,7 +548,7 @@ export default function InvoiceForm() {
           <button
             type="button"
             onClick={() => navigate('/invoices')}
-            className="rounded border px-5 py-2"
+            className="rounded border border-gray-300 px-5 py-2"
           >
             Cancel
           </button>

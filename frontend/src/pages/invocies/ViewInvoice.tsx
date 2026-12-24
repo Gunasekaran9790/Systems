@@ -76,7 +76,7 @@ export default function ViewInvoice() {
   return (
     <div className="p-6-">
       <div className="text-left mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{invoice.invoice_no}</h1>
+        <h2 className="text-2xl font-semibold">{invoice.invoice_no}</h2>
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -103,23 +103,23 @@ export default function ViewInvoice() {
         </div>
       </div>
 
-      <div className="rounded border bg-white p-5">
-        <div className="grid gap-4 md:grid-cols-3">
+      <div className="text-left rounded border border-gray-200 shadow-sm bg-white p-5">
+        <div className="grid gap-4 md:grid-cols-3 font-semibold">
           <div>
-            <p className="text-sm text-gray-500">Customer</p>
+            <p className="text-sm text-gray-700">Customer</p>
             <p className="font-medium">{invoice.customer_name}</p>
             {invoice.customer_code && (
-              <p className="text-sm text-gray-500">{invoice.customer_code}</p>
+              <p className="text-sm text-gray-700">{invoice.customer_code}</p>
             )}
           </div>
 
           <div>
-            <p className="text-sm text-gray-500">Invoice Date</p>
+            <p className="text-sm text-gray-700">Invoice Date</p>
             <p>{String(invoice.invoice_date).slice(0, 10)}</p>
           </div>
 
           <div>
-            <p className="text-sm text-gray-500">Due Date</p>
+            <p className="text-sm text-gray-700">Due Date</p>
             <p>
               {invoice.due_date
                 ? String(invoice.due_date).slice(0, 10)
@@ -128,28 +128,28 @@ export default function ViewInvoice() {
           </div>
 
           <div>
-            <p className="text-sm text-gray-500">Status</p>
+            <p className="text-sm text-gray-700">Status</p>
             <p className="font-medium">{invoice.status}</p>
           </div>
 
           <div>
-            <p className="text-sm text-gray-500">Quotation</p>
+            <p className="text-sm text-gray-700">Quotation</p>
             <p>{invoice.quotation_no || '-'}</p>
           </div>
 
           {invoice.customer_gstin && (
             <div>
-              <p className="text-sm text-gray-500">GSTIN</p>
+              <p className="text-sm text-gray-700">GSTIN</p>
               <p>{invoice.customer_gstin}</p>
             </div>
           )}
         </div>
 
-        <h2 className="mb-3 mt-8 font-semibold">Invoice Items</h2>
+        {/* <h2 className="mb-3 mt-8 font-semibold">Invoice Items</h2> */}
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto pt-4">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 text-gray-700">
               <tr>
                 <th className="p-2 text-left">Description</th>
                 <th className="p-2 text-right">Quantity</th>

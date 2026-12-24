@@ -471,13 +471,13 @@ export default function QuotationForm() {
             <table className="w-full min-w-[750px] border-collapse text-sm boder-gray-300">
               <thead className="bg-gray-50 border-gray-300">
                 <tr className="bg-gray-50 text-left border-gray-300">
-                  <th className="border p-2">Description</th>
-                  <th className="border p-2">Qty</th>
-                  <th className="border p-2">Unit</th>
-                  <th className="border p-2">Unit Price</th>
-                  <th className="border p-2">Discount</th>
-                  <th className="border p-2">Total</th>
-                  <th className="border p-2">Action</th>
+                  <th className="border border-gray-300 p-2">Description</th>
+                  <th className="border border-gray-300 p-2">Qty</th>
+                  <th className="border border-gray-300 p-2">Unit</th>
+                  <th className="border border-gray-300 p-2">Unit Price</th>
+                  <th className="border border-gray-300 p-2">Discount</th>
+                  <th className="border border-gray-300 p-2">Total</th>
+                  <th className="border border-gray-300 p-2">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -489,13 +489,13 @@ export default function QuotationForm() {
 
                   return (
                     <tr key={`${item.product_id ?? 'manual'}-${index}`}>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <input
                           value={item.description}
                           onChange={(e) =>
                             updateItem(index, 'description', e.target.value)
                           }
-                          className="w-full rounded border p-1"
+                          className="w-full rounded border border-gray-300 p-1"
                         />
                         {errors[`item_${index}_description`] && (
                           <p className="text-xs text-red-600">
@@ -503,7 +503,7 @@ export default function QuotationForm() {
                           </p>
                         )}
                       </td>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <input
                           type="number"
                           min="0.001"
@@ -512,7 +512,7 @@ export default function QuotationForm() {
                           onChange={(e) =>
                             updateItem(index, 'quantity', e.target.value)
                           }
-                          className="w-20 rounded border p-1"
+                          className="w-20 rounded border border-gray-300 p-1"
                         />
                         {errors[`item_${index}_quantity`] && (
                           <p className="text-xs text-red-600">
@@ -520,16 +520,16 @@ export default function QuotationForm() {
                           </p>
                         )}
                       </td>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <input
                           value={item.unit}
                           onChange={(e) =>
                             updateItem(index, 'unit', e.target.value)
                           }
-                          className="w-20 rounded border p-1"
+                          className="w-20 rounded border border-gray-300 p-1"
                         />
                       </td>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <input
                           type="number"
                           min="0"
@@ -538,10 +538,10 @@ export default function QuotationForm() {
                           onChange={(e) =>
                             updateItem(index, 'unit_price', e.target.value)
                           }
-                          className="w-24 rounded border p-1"
+                          className="w-24 rounded border border-gray-300 p-1"
                         />
                       </td>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <input
                           type="number"
                           min="0"
@@ -550,7 +550,7 @@ export default function QuotationForm() {
                           onChange={(e) =>
                             updateItem(index, 'discount_amount', e.target.value)
                           }
-                          className="w-24 rounded border p-1"
+                          className="w-24 rounded border border-gray-300 p-1"
                         />
                         {errors[`item_${index}_discount`] && (
                           <p className="text-xs text-red-600">
@@ -558,10 +558,10 @@ export default function QuotationForm() {
                           </p>
                         )}
                       </td>
-                      <td className="border p-2 text-right">
+                      <td className="border border-gray-300 p-2 text-right">
                         {formatAmount(lineTotal)}
                       </td>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <button
                           type="button"
                           onClick={() => removeItem(index)}
@@ -610,7 +610,7 @@ export default function QuotationForm() {
                       cgst_rate: Number(e.target.value),
                     }))
                   }
-                  className="w-full rounded border p-2"
+                  className="w-full rounded border border-gray-300 p-2"
                 />
               </div>
               <div>
@@ -627,7 +627,7 @@ export default function QuotationForm() {
                       sgst_rate: Number(e.target.value),
                     }))
                   }
-                  className="w-full rounded border p-2"
+                  className="w-full rounded border border-gray-300 p-2"
                 />
               </div>
             </div>

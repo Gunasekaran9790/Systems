@@ -197,7 +197,7 @@ export default function ProductsList() {
               <th className="whitespace-nowrap p-3">Unit</th>
               {/* <th className="whitespace-nowrap p-3">Purchase Price</th> */}
               <th className="whitespace-nowrap p-3">Selling Price</th>
-              <th className="whitespace-nowrap p-3">Tax %</th>
+              {/* <th className="whitespace-nowrap p-3">Tax %</th> */}
               {/* <th className="whitespace-nowrap p-3">Stock</th>
               <th className="whitespace-nowrap p-3">Min. Stock</th> */}
               <th className="whitespace-nowrap p-3">Status</th>
@@ -239,11 +239,11 @@ export default function ProductsList() {
                     {Number(product.selling_price).toFixed(2)}
                   </td>
 
-                  <td className="p-3">
+                  {/* <td className="p-3">
                     {Number(product.tax_rate).toFixed(2)}%
                   </td>
 
-                  {/* <td className="whitespace-nowrap p-3">
+                   <td className="whitespace-nowrap p-3">
                     {Number(product.stock_quantity).toFixed(3)}
                   </td>
 

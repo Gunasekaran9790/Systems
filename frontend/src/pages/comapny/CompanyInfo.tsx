@@ -230,10 +230,11 @@ const InputField = ({
 interface FormSectionProps {
   title: string;
   children: ReactNode;
+  // className?: string;
 }
 
 const FormSection = ({ title, children }: FormSectionProps) => (
-  <section className="rounded-lg border border-gray-200 bg-white p-5">
+  <section className="rounded-lg border border-gray-200 shadow-sm bg-white p-5">
     <h3 className="mb-5 border-b border-gray-100 pb-3 text-base font-semibold text-gray-800">
       {title}
     </h3>

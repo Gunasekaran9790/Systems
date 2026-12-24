@@ -41,18 +41,18 @@ export default function ViewQuotation() {
         </Link>
       </div>
 
-      <div className="rounded border bg-white p-5">
-        <div className="grid gap-4 md:grid-cols-3">
+      <div className="rounded border border-gray-200 shadow-sm bg-white p-5">
+        <div className="grid gap-4 md:grid-cols-3 font-semibold">
           <div>
-            <p className="text-sm text-gray-500">Customer</p>
+            <p className="text-sm text-gray-700">Customer</p>
             <p className="font-medium">{quotation.customer_name}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-500">Quotation Date</p>
+            <p className="text-sm text-gray-700">Quotation Date</p>
             <p>{String(quotation.quotation_date).slice(0, 10)}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-500">Valid Until</p>
+            <p className="text-sm text-gray-700">Valid Until</p>
             <p>
               {quotation.valid_until
                 ? String(quotation.valid_until).slice(0, 10)
@@ -60,15 +60,15 @@ export default function ViewQuotation() {
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-500">Status</p>
+            <p className="text-sm text-gray-700">Status</p>
             <p>{quotation.status}</p>
           </div>
         </div>
 
-        <h2 className="mb-3 mt-8 font-semibold pt-[20px]">Items</h2>
-        <div className="overflow-x-auto">
+        {/* <h2 className="mb-3 mt-8 font-semibold pt-[20px]">Items</h2> */}
+        <div className="overflow-x-auto pt-4">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 text-gray-700">
               <tr>
                 <th className="p-2 text-left">Description</th>
                 <th className="p-2 text-right">Quantity</th>

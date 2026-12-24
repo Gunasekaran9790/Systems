@@ -501,7 +501,7 @@ export default function DirectInvoiceForm() {
         <button
           type="button"
           onClick={() => navigate('/invoices')}
-          className="rounded border px-4 py-2"
+          className="rounded border border-gray-300 px-4 py-2"
         >
           Back
         </button>
@@ -522,14 +522,14 @@ export default function DirectInvoiceForm() {
       <form onSubmit={saveInvoice} className="space-y-6">
 
         {/* Invoice details */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">
             Invoice Details
           </h2>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3 text-left">
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Customer *
               </label>
 
@@ -539,7 +539,7 @@ export default function DirectInvoiceForm() {
                   handleCustomerChange(Number(e.target.value))
                 }
                 disabled={listLoading}
-                className="w-full rounded border p-2"
+                className="w-full rounded border border-gray-300 p-2"
               >
                 <option value="">Select Customer</option>
 
@@ -567,7 +567,7 @@ export default function DirectInvoiceForm() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Invoice Date *
               </label>
 
@@ -580,7 +580,7 @@ export default function DirectInvoiceForm() {
                     invoice_date: e.target.value,
                   }))
                 }
-                className="w-full rounded border p-2"
+                className="w-full rounded border border-gray-300 p-2"
               />
 
               {errors.invoice_date && (
@@ -591,7 +591,7 @@ export default function DirectInvoiceForm() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Due Date
               </label>
 
@@ -604,7 +604,7 @@ export default function DirectInvoiceForm() {
                     due_date: e.target.value || null,
                   }))
                 }
-                className="w-full rounded border p-2"
+                className="w-full rounded border border-gray-300 p-2"
               />
 
               {errors.due_date && (
@@ -618,63 +618,63 @@ export default function DirectInvoiceForm() {
 
         {/* Customer information */}
         {selectedCustomer && (
-          <section className="rounded border bg-white p-5">
+          <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
             <h2 className="mb-4 font-semibold">
               Customer Information
             </h2>
 
-            <div className="grid gap-4 text-sm md:grid-cols-3">
+            <div className="grid gap-4 text-left text-sm md:grid-cols-3">
               <div>
-                <p className="text-gray-500">Customer Name</p>
+                <p className="text-gray-700 font-semibold">Customer Name</p>
                 <p className="font-medium">
                   {selectedCustomer.name}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">Customer Code</p>
+                <p className="text-gray-700 font-semibold">Customer Code</p>
                 <p className="font-medium">
                   {selectedCustomer.customer_code}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">Company</p>
+                <p className="text-gray-700 font-semibold">Company</p>
                 <p className="font-medium">
                   {selectedCustomer.company_name || '-'}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">Phone</p>
+                <p className="text-gray-700 font-semibold">Phone</p>
                 <p className="font-medium">
                   {selectedCustomer.phone_1 || '-'}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">Email</p>
+                <p className="text-gray-700 font-semibold">Email</p>
                 <p className="font-medium">
                   {selectedCustomer.email || '-'}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">State</p>
+                <p className="text-gray-700 font-semibold">State</p>
                 <p className="font-medium">
                   {selectedCustomer.state || 'Not set'}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">State Code</p>
+                <p className="text-gray-700 font-semibold">State Code</p>
                 <p className="font-medium">
                   {selectedCustomer.state_code || 'Not set'}
                 </p>
               </div>
 
               <div>
-                <p className="text-gray-500">
+                <p className="text-gray-700 font-semibold">
                   GSTIN / Tax Number
                 </p>
                 <p className="font-medium">
@@ -686,7 +686,7 @@ export default function DirectInvoiceForm() {
         )}
 
         {/* Invoice items */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Invoice Items</h2>
 
@@ -702,17 +702,17 @@ export default function DirectInvoiceForm() {
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[800px] border-collapse text-sm">
-              <thead>
+              <thead className='border-gray-300'>
                 <tr className="bg-gray-50 text-left">
-                  <th className="border p-2">Product</th>
-                  <th className="border p-2">Unit</th>
-                  <th className="border p-2">Qty</th>
-                  <th className="border p-2">Unit Price</th>
-                  <th className="border p-2">Discount</th>
-                  <th className="border p-2 text-right">
+                  <th className="border border-gray-300 p-2">Product</th>
+                  <th className="border border-gray-300 p-2">Unit</th>
+                  <th className="border border-gray-300 p-2">Qty</th>
+                  <th className="border border-gray-300 p-2">Unit Price</th>
+                  <th className="border border-gray-300 p-2">Discount</th>
+                  <th className="border border-gray-300 p-2 text-right">
                     Amount
                   </th>
-                  <th className="border p-2 text-center">
+                  <th className="border border-gray-300 p-2 text-center">
                     Action
                   </th>
                 </tr>
@@ -737,7 +737,7 @@ export default function DirectInvoiceForm() {
 
                   return (
                     <tr key={item.rowId}>
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <select
                           value={item.product_id || ''}
                           onChange={(e) =>
@@ -747,7 +747,7 @@ export default function DirectInvoiceForm() {
                               Number(e.target.value),
                             )
                           }
-                          className="w-full min-w-[180px] rounded border p-2"
+                          className="w-full min-w-[180px] rounded border border-gray-300 p-2"
                           disabled={listLoading}
                         >
                           <option value="">Select Product</option>
@@ -766,11 +766,11 @@ export default function DirectInvoiceForm() {
                         </select>
                       </td>
 
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         {product?.unit || '-'}
                       </td>
 
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         <input
                           type="number"
                           min="0.001"
@@ -783,17 +783,17 @@ export default function DirectInvoiceForm() {
                               e.target.value,
                             )
                           }
-                          className="w-24 rounded border p-2"
+                          className="w-24 rounded border border-gray-300 p-2"
                         />
                       </td>
 
-                      <td className="border p-2">
+                      <td className="border border-gray-300 p-2">
                         {product
                           ? formatAmount(product.selling_price)
                           : '-'}
                       </td>
 
-                      <td className="border p-2">
+                      <td className="border  border-gray-300 p-2">
                         <input
                           type="number"
                           min="0"
@@ -806,15 +806,15 @@ export default function DirectInvoiceForm() {
                               e.target.value,
                             )
                           }
-                          className="w-28 rounded border p-2"
+                          className="w-28 rounded border border-gray-300 p-2"
                         />
                       </td>
 
-                      <td className="border p-2 text-right font-medium">
+                      <td className="border border-gray-300 p-2 text-right font-medium">
                         {product ? formatAmount(amount) : '-'}
                       </td>
 
-                      <td className="border p-2 text-center">
+                      <td className="border border-gray-300 p-2 text-center">
                         <button
                           type="button"
                           onClick={() => removeItem(item.rowId)}
@@ -850,7 +850,7 @@ export default function DirectInvoiceForm() {
         </section>
 
         {/* GST Details */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">
             GST Details
           </h2>
@@ -880,10 +880,10 @@ export default function DirectInvoiceForm() {
                   Company State Code:{' '}
                   <strong>{companyStateCode}</strong>
                 </p>
-                <p>
+                {/* <p>
                   Customer State Code:{' '}
                   <strong>{selectedCustomer.state_code}</strong>
-                </p>
+                </p> */}
                 <p className="mt-2 font-semibold">
                   {isSameState
                     ? 'Same State Supply - CGST + SGST'
@@ -891,7 +891,7 @@ export default function DirectInvoiceForm() {
                 </p>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2">
                 {isSameState ? (
                   <>
                     <div>
@@ -910,7 +910,7 @@ export default function DirectInvoiceForm() {
                             e.target.value,
                           )
                         }
-                        className="w-full rounded border p-2"
+                        className="w-full rounded border text-gray-300 p-2"
                       />
                     </div>
 
@@ -930,7 +930,7 @@ export default function DirectInvoiceForm() {
                             e.target.value,
                           )
                         }
-                        className="w-full rounded border p-2"
+                        className="w-full rounded border border-gray-300 p-2"
                       />
                     </div>
                   </>
@@ -951,7 +951,7 @@ export default function DirectInvoiceForm() {
                           e.target.value,
                         )
                       }
-                      className="w-full rounded border p-2"
+                      className="w-full rounded border border-gray-300 p-2"
                     />
                   </div>
                 )}
@@ -967,7 +967,7 @@ export default function DirectInvoiceForm() {
         </section>
 
         {/* Invoice summary */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">
             Invoice Summary
           </h2>
@@ -1022,7 +1022,7 @@ export default function DirectInvoiceForm() {
               <span>{formatAmount(taxTotal)}</span>
             </div>
 
-            <div className="flex justify-between border-t pt-3 text-lg font-semibold">
+            <div className="flex justify-between border-t pt-3 text-lg text-gray-700 font-semibold">
               <span>Grand Total</span>
               <span>{formatAmount(grandTotal)}</span>
             </div>
@@ -1030,7 +1030,7 @@ export default function DirectInvoiceForm() {
         </section>
 
         {/* Notes */}
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">Invoice Notes</h2>
 
           <textarea
@@ -1044,7 +1044,7 @@ export default function DirectInvoiceForm() {
             }
             placeholder="Invoice notes"
             maxLength={5000}
-            className="w-full rounded border p-2"
+            className="w-full rounded border border-gray-300 p-2"
           />
         </section>
 
@@ -1053,7 +1053,7 @@ export default function DirectInvoiceForm() {
           <button
             type="button"
             onClick={() => navigate('/invoices')}
-            className="rounded border px-5 py-2"
+            className="rounded border border-gray-300 px-5 py-2"
           >
             Cancel
           </button>
