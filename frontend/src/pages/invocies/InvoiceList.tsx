@@ -15,6 +15,8 @@ import type {
   InvoiceStatus,
 } from '../../types/invoiceTypes';
 
+import{ FileDown, ExternalLink , Eye, Trash2, BadgeDollarSign, FilePlus2 } from 'lucide-react';
+
 const formatAmount = (value: number | string | null | undefined) =>
   Number(value || 0).toFixed(2);
 
@@ -346,17 +348,36 @@ export default function InvoiceList() {
                       to={`/invoices/view/${invoice.id}`}
                       className="text-blue-600 hover:underline"
                     >
-                      View
+                      {/* View */}
+                      <div className="rounded-lg p-2 bg-blue-100 text-blue-600">
+                          <Eye size={21} aria-hidden="true" />
+                      </div>
                     </Link>
+
+                    {invoice.status === 'DRAFT' && (
+                      <button
+                        type="button"
+                        onClick={() => remove(invoice)}
+                        disabled={deletingId === invoice.id}
+                        className="inline-flex items-center justify-center rounded-lg bg-red-100 p-2 text-red-600 transition-colors hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Trash2 size={21} aria-hidden="true" />
+                        {/* {deletingId === invoice.id
+                          ? 'Deleting...'
+                          : 'Delete'} */}
+                          
+                      </button>
+                    )}
 
                     {invoice.status === 'DRAFT' && (
                       <button
                         type="button"
                         onClick={() => handleIssueInvoice(invoice)}
                         disabled={issuingId === invoice.id}
-                        className="text-green-600 hover:underline disabled:opacity-50"
-                      >
-                        {issuingId === invoice.id ? 'Issuing...' : 'Issue Invoice'}
+                        className="inline-flex items-center justify-center rounded-lg bg-indigo-100 p-2 text-indigo-600 transition-colors hover:bg-indigo-200 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <FilePlus2 size={21} aria-hidden="true" />
+                        {/* {issuingId === invoice.id ? 'Issuing...' : 'Issue Invoice'} */}
                       </button>
                     )}
 
@@ -364,23 +385,10 @@ export default function InvoiceList() {
                       invoice.status === 'PARTIALLY_PAID') && (
                       <Link
                         to="/payments/add"
-                        className="text-green-600 hover:underline"
-                      >
-                        Record Payment
+                        className="inline-flex items-center justify-center rounded-lg bg-emerald-100 p-2 text-emerald-700 transition-colors hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <BadgeDollarSign size={21} aria-hidden="true" />
                       </Link>
-                    )}
-
-                    {invoice.status === 'DRAFT' && (
-                      <button
-                        type="button"
-                        onClick={() => remove(invoice)}
-                        disabled={deletingId === invoice.id}
-                        className="text-red-600 hover:underline disabled:opacity-50"
-                      >
-                        {deletingId === invoice.id
-                          ? 'Deleting...'
-                          : 'Delete'}
-                      </button>
                     )}
 
                     <button
@@ -389,22 +397,24 @@ export default function InvoiceList() {
                         generatePDF(invoice.id, invoice.invoice_no)
                       }
                       disabled={downloadingId === invoice.id}
-                      className="text-purple-600 hover:underline disabled:opacity-50"
-                    >
-                      {downloadingId === invoice.id
+                      className="inline-flex items-center justify-center rounded-lg bg-slate-100 p-2 text-slate-600 transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <FileDown size={21} aria-hidden="true" />
+                      {/* {downloadingId === invoice.id
                         ? 'Generating...'
-                        : 'Download PDF'}
+                        : 'Download PDF'} */}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handlePreviewPDF(invoice.id)}
                       disabled={previewingId === invoice.id}
-                      className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:opacity-50"
-                    >
-                      {previewingId === invoice.id
+                      className="inline-flex items-center justify-center rounded-lg bg-blue-100 p-2 text-blue-600 transition-colors hover:bg-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <ExternalLink size={21} aria-hidden="true" />
+                      {/* {previewingId === invoice.id
                         ? 'Loading...'
-                        : 'Preview PDF'}
+                        : 'Preview PDF'} */}
                     </button>
                   </div>
                 </td>

@@ -1,13 +1,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-
-import {
-  getCustomers,
-  deleteCustomer,
-  updateCustomerStatus,
-} from '../../api/customerAPI';
-
+import { Eye, SquarePen, Trash2 } from 'lucide-react';
+import { getCustomers, deleteCustomer, updateCustomerStatus, } from '../../api/customerAPI';
 import type { Customer } from '../../types/customerTypes';
 
 export default function CustomersList() {
@@ -266,24 +261,28 @@ export default function CustomersList() {
                         to={`/customers/view/${customer.id}`}
                         className="text-blue-600 hover:underline"
                       >
-                        View
+                          <div className="rounded-lg p-2 bg-blue-100 text-blue-600">
+                            <Eye size={21} aria-hidden="true" />
+                          </div>
                       </Link>
 
                       <Link
                         to={`/customers/edit/${customer.id}`}
                         className="text-green-600 hover:underline"
                       >
-                        Edit
+                        <div className="rounded-lg p-2 bg-amber-100 text-amber-600">
+                          <SquarePen size={21} aria-hidden="true" />
+                        </div>
                       </Link>
 
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => handleDelete(customer)}
-                        className="text-red-600 hover:underline disabled:opacity-50"
+                      <button type="button" disabled={busy} onClick={() => handleDelete(customer)}
+                        aria-label={`Delete ${customer.name || 'customer'}`}
+                        title="Delete customer"
+                        className="inline-flex items-center justify-center rounded-lg bg-red-100 p-2 text-red-600 transition-colors hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {busy ? 'Wait...' : 'Delete'}
+                        <Trash2 size={21} aria-hidden="true" />
                       </button>
+
                     </div>
                   </td>
                 </tr>

@@ -237,7 +237,7 @@ export default function ProductForm() {
     'mb-1 block text-[14px] font-medium text-gray-800';
 
   return (
-    <div className="mx-auto max-w-5xl text-left">
+    <div className="mx-auto max-w-5xl- text-left">
       <h2 className="mb-6 text-xl font-semibold">
         {isEdit ? 'Edit Product' : 'Add Product'}
       </h2>
@@ -465,7 +465,7 @@ export default function ProductForm() {
             type="button"
             disabled={saving}
             onClick={() => navigate('/products')}
-            className="rounded-md border px-5 py-2 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border px-5 py-2 hover:bg-gray-100 border-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>

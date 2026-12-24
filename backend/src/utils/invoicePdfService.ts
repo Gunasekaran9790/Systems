@@ -1,6 +1,9 @@
+
 import puppeteer from 'puppeteer';
-import { RowDataPacket } from 'mysql2';
+import type { RowDataPacket } from 'mysql2';
 import db from '../config/db';
+import fs from 'fs';
+import path from 'path';
 
 type InvoiceData = RowDataPacket & {
   invoice_no: string;
@@ -39,6 +42,87 @@ type InvoiceData = RowDataPacket & {
 };
 
 export class InvoicePDFService {
+  private static getCompanyLogo(logoPath: unknown): string {
+    if (typeof logoPath !== 'string' || !logoPath.trim()) {
+      console.warn('Company logo path is empty in company table');
+      return '';
+    }
+
+    // Database path: /uploads/company/company-logo-xxx.png
+    // Remove the leading /uploads/ portion.
+    const relativePath = logoPath
+      .trim()
+      .replace(/\\/g, '/')
+      .replace(/^\/?uploads\//i, '');
+
+    // Prevent paths from escaping the uploads directory.
+    if (
+      !relativePath ||
+      relativePath.startsWith('/') ||
+      relativePath.split('/').some(part => part === '..')
+    ) {
+      console.warn('Invalid company logo path:', logoPath);
+      return '';
+    }
+
+    // Check both possible backend working directories.
+    const uploadDirectories = [
+      path.resolve(process.cwd(), 'public', 'uploads'),
+      path.resolve(process.cwd(), 'backend', 'public', 'uploads'),
+    ];
+
+    let logoFilePath: string | undefined;
+
+    for (const uploadDirectory of uploadDirectories) {
+      const candidate = path.resolve(uploadDirectory, relativePath);
+
+      if (
+        candidate.startsWith(uploadDirectory + path.sep) &&
+        fs.existsSync(candidate) &&
+        fs.statSync(candidate).isFile()
+      ) {
+        logoFilePath = candidate;
+        break;
+      }
+    }
+
+    if (!logoFilePath) {
+      console.error(
+        'Company logo file not found. Database path:',
+        logoPath,
+        'Working directory:',
+        process.cwd()
+      );
+      return '';
+    }
+
+    const extension = path.extname(logoFilePath).toLowerCase();
+
+    const mimeTypes: Record<string, string> = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp',
+      '.svg': 'image/svg+xml',
+    };
+
+    const mimeType = mimeTypes[extension];
+
+    if (!mimeType) {
+      console.warn('Unsupported company logo format:', extension);
+      return '';
+    }
+
+    try {
+      const imageBuffer = fs.readFileSync(logoFilePath);
+      return `data:${mimeType};base64,${imageBuffer.toString('base64')}`;
+    } catch (error) {
+      console.error('Unable to read company logo:', error);
+      return '';
+    }
+  }
+
   private static escape(value: unknown): string {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -74,7 +158,7 @@ export class InvoicePDFService {
       `SELECT *
        FROM company
        ORDER BY id ASC
-       LIMIT 1`,
+       LIMIT 1`
     );
 
     const company = companyRows[0];
@@ -82,6 +166,9 @@ export class InvoicePDFService {
     if (!company) {
       throw new Error('Company details are not configured');
     }
+
+    // Read the logo path directly from the company table.
+    const companyLogo = this.getCompanyLogo(company.logo_path);
 
     const itemRows = invoice.items.map((item, index) => `
       <tr>
@@ -102,7 +189,10 @@ export class InvoicePDFService {
       company.state,
       company.pincode,
       company.country,
-    ].filter(Boolean).map((value: unknown) => this.escape(value)).join(', ');
+    ]
+      .filter(Boolean)
+      .map((value: unknown) => this.escape(value))
+      .join(', ');
 
     const customerAddress = [
       invoice.customer_address_line1,
@@ -110,7 +200,10 @@ export class InvoicePDFService {
       invoice.customer_city,
       invoice.customer_state,
       invoice.customer_pincode,
-    ].filter(Boolean).map((value) => this.escape(value)).join(', ');
+    ]
+      .filter(Boolean)
+      .map(value => this.escape(value))
+      .join(', ');
 
     const gstRows = `
       ${Number(invoice.cgst_rate) > 0 ? `
@@ -118,11 +211,13 @@ export class InvoicePDFService {
           <td>CGST (${this.money(invoice.cgst_rate)}%)</td>
           <td class="right">${this.money(invoice.cgst_amount)}</td>
         </tr>` : ''}
+
       ${Number(invoice.sgst_rate) > 0 ? `
         <tr>
           <td>SGST (${this.money(invoice.sgst_rate)}%)</td>
           <td class="right">${this.money(invoice.sgst_amount)}</td>
         </tr>` : ''}
+
       ${Number(invoice.igst_rate) > 0 ? `
         <tr>
           <td>IGST (${this.money(invoice.igst_rate)}%)</td>
@@ -160,6 +255,30 @@ export class InvoicePDFService {
             align-items: flex-start;
             border-bottom: 3px solid #17365d;
             padding-bottom: 16px;
+          }
+
+          .company-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            max-width: 75%;
+          }
+
+          .company-logo {
+            width: 100px;
+            height: 80px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          .company-logo img {
+            max-width: 100px;
+            max-height: 80px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
           }
 
           .company-name {
@@ -218,7 +337,6 @@ export class InvoicePDFService {
 
           td {
             padding: 9px 7px;
-            border-bottom: 1px solid #ddd;
           }
 
           tbody tr:nth-child(even) {
@@ -244,8 +362,7 @@ export class InvoicePDFService {
           }
 
           .grand-total {
-            background: #17365d;
-            color: white;
+            color: #oooooo
             font-size: 15px;
             font-weight: bold;
           }
@@ -279,18 +396,29 @@ export class InvoicePDFService {
 
       <body>
         <div class="header">
-          <div>
-            <div class="company-name">
-              ${this.escape(company.trade_name || company.company_name)}
+
+          <div class="company-info">
+
+            ${companyLogo ? `
+              <div class="company-logo">
+                <img src="${companyLogo}" alt="Company Logo">
+              </div>
+            ` : ''}
+
+            <div>
+              <div class="company-name">
+                ${this.escape(company.trade_name || company.company_name)}
+              </div>
+
+              <div class="company-details">
+                ${companyAddress}<br>
+                ${company.phone ? `Phone: ${this.escape(company.phone)}<br>` : ''}
+                ${company.email ? `Email: ${this.escape(company.email)}<br>` : ''}
+                ${company.gstin ? `GSTIN: ${this.escape(company.gstin)}<br>` : ''}
+                ${company.pan ? `PAN: ${this.escape(company.pan)}` : ''}
+              </div>
             </div>
 
-            <div class="company-details">
-              ${companyAddress}<br>
-              ${company.phone ? `Phone: ${this.escape(company.phone)}<br>` : ''}
-              ${company.email ? `Email: ${this.escape(company.email)}<br>` : ''}
-              ${company.gstin ? `GSTIN: ${this.escape(company.gstin)}<br>` : ''}
-              ${company.pan ? `PAN: ${this.escape(company.pan)}` : ''}
-            </div>
           </div>
 
           <div class="document-title">INVOICE</div>
@@ -300,12 +428,17 @@ export class InvoicePDFService {
           <div>
             <div><strong>Invoice No:</strong> ${this.escape(invoice.invoice_no)}</div>
             <div><strong>Invoice Date:</strong> ${this.date(invoice.invoice_date)}</div>
-            <div><strong>Due Date:</strong> ${this.date(invoice.due_date)}</div>
           </div>
 
-          <div>
-            <div><strong>Quotation No:</strong> ${this.escape((invoice as any).quotation_no || '-')}</div>
-          </div>
+          ${invoice.quotation_no ? `
+            <div>
+                <div>
+                <strong>Quotation No:</strong>
+                ${this.escape(invoice.quotation_no)}
+                </div>
+            </div>
+            ` : ''}
+
         </div>
 
         <div class="customer-box">
@@ -343,15 +476,19 @@ export class InvoicePDFService {
               <td>Subtotal</td>
               <td class="right">${this.money(invoice.subtotal)}</td>
             </tr>
+
             <tr>
               <td>Discount</td>
               <td class="right">${this.money(invoice.discount_amount)}</td>
             </tr>
+
             ${gstRows}
+
             <tr>
               <td>Tax Amount</td>
               <td class="right">${this.money(invoice.tax_amount)}</td>
             </tr>
+
             <tr class="grand-total">
               <td>GRAND TOTAL</td>
               <td class="right">${this.money(invoice.total_amount)}</td>

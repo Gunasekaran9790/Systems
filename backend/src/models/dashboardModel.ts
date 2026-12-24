@@ -2,10 +2,85 @@
 import type { RowDataPacket } from 'mysql2/promise';
 import db from '../config/db';
 
+interface DateRow extends RowDataPacket {
+  today: string;
+}
+
+interface FinancialYearRange {
+  financialYear: string;
+  startDate: string;
+  endDate: string;
+}
+
+const getCurrentFinancialYear = (date: string): string => {
+  const [yearPart, monthPart] = date.split('-');
+  const year = Number(yearPart);
+  const month = Number(monthPart);
+
+  const startYear = month >= 4 ? year : year - 1;
+  const endYear = startYear + 1;
+
+  return `${startYear}-${String(endYear).slice(-2)}`;
+};
+
+const getFinancialYearRange = (
+  financialYear: string,
+): FinancialYearRange => {
+  const match = /^(\d{4})-(\d{2})$/.exec(financialYear);
+
+  if (!match) {
+    throw new Error('Invalid financial year. Expected format: YYYY-YY');
+  }
+
+  const startYear = Number(match[1]);
+  const endYear = Number(match[2]);
+
+  if (endYear !== (startYear + 1) % 100) {
+    throw new Error('Invalid financial year range');
+  }
+
+  return {
+    financialYear,
+    startDate: `${startYear}-04-01`,
+    endDate: `${startYear + 1}-04-01`,
+  };
+};
+
 export class DashboardModel {
-  static async getDashboardData() {
+  static async getDashboardData(requestedFinancialYear?: string) {
+    // Use the database date to determine the current financial year.
+    const [dateRows] = await db.execute<DateRow[]>(`
+      SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d') AS today
+    `);
+
+    const today = String(dateRows[0]?.today || '');
+
+    if (!today) {
+      throw new Error('Unable to determine the current date');
+    }
+
+    const currentFinancialYear = getCurrentFinancialYear(today);
+
+    const financialYear = requestedFinancialYear || currentFinancialYear;
+
+    let startDate = '';
+    let endDate = '';
+
+    if (financialYear !== 'ALL') {
+      const range = getFinancialYearRange(financialYear);
+      startDate = range.startDate;
+      endDate = range.endDate;
+    }
+
+    const dateFilter = financialYear === 'ALL'
+      ? ''
+      : ' WHERE quotation_date >= ? AND quotation_date < ?';
+
+    const dateParams: (string | number)[] =
+      financialYear === 'ALL' ? [] : [startDate, endDate];
+
     // ------------------------------------
-    // CUSTOMER COUNT
+    // CUSTOMER COUNT - ALL TIME
     // ------------------------------------
     const [customerRows] = await db.execute<RowDataPacket[]>(`
       SELECT COUNT(*) AS total
@@ -13,7 +88,7 @@ export class DashboardModel {
     `);
 
     // ------------------------------------
-    // PRODUCT COUNT
+    // PRODUCT COUNT - ALL TIME
     // ------------------------------------
     const [productRows] = await db.execute<RowDataPacket[]>(`
       SELECT COUNT(*) AS total
@@ -21,47 +96,64 @@ export class DashboardModel {
     `);
 
     // ------------------------------------
-    // QUOTATION COUNT
+    // QUOTATION COUNT - SELECTED FY
     // ------------------------------------
-    const [quotationRows] = await db.execute<RowDataPacket[]>(`
-      SELECT COUNT(*) AS total
-      FROM quotations
-      WHERE YEAR(quotation_date) = YEAR(CURDATE())
-        AND MONTH(quotation_date) = MONTH(CURDATE())
-    `);
+    const [quotationRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT COUNT(*) AS total
+        FROM quotations
+        ${dateFilter}
+      `,
+      dateParams,
+    );
 
     // ------------------------------------
-    // MONTHLY INVOICE SUMMARY
+    // INVOICE SUMMARY - SELECTED FY
     // Excludes draft invoices
     // ------------------------------------
-    const [invoiceSummaryRows] = await db.execute<RowDataPacket[]>(`
-      SELECT
-        COUNT(*) AS total_invoices,
-        COALESCE(SUM(total_amount), 0) AS total_sales
-      FROM invoices
-      WHERE invoice_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
-        AND invoice_date < DATE_ADD(
-          LAST_DAY(CURDATE()), INTERVAL 1 DAY
-        )
-        AND status <> 'DRAFT'
-    `);
+    const invoiceDateFilter = financialYear === 'ALL'
+      ? ''
+      : 'AND invoice_date >= ? AND invoice_date < ?';
+
+    const invoiceParams: (string | number)[] =
+      financialYear === 'ALL' ? [] : [startDate, endDate];
+
+    const [invoiceSummaryRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT
+          COUNT(*) AS total_invoices,
+          COALESCE(SUM(total_amount), 0) AS total_sales
+        FROM invoices
+        WHERE status <> 'DRAFT'
+        ${invoiceDateFilter}
+      `,
+      invoiceParams,
+    );
 
     // ------------------------------------
-    // MONTHLY PAYMENTS RECEIVED
+    // PAYMENT SUMMARY - SELECTED FY
     // ------------------------------------
-    const [paymentSummaryRows] = await db.execute<RowDataPacket[]>(`
-      SELECT
-        COUNT(*) AS total_payments,
-        COALESCE(SUM(amount), 0) AS total_received
-      FROM customer_payments
-      WHERE payment_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
-        AND payment_date < DATE_ADD(
-          LAST_DAY(CURDATE()), INTERVAL 1 DAY
-        )
-    `);
+    const paymentDateFilter = financialYear === 'ALL'
+      ? ''
+      : 'AND payment_date >= ? AND payment_date < ?';
+
+    const paymentParams: (string | number)[] =
+      financialYear === 'ALL' ? [] : [startDate, endDate];
+
+    const [paymentSummaryRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT
+          COUNT(*) AS total_payments,
+          COALESCE(SUM(amount), 0) AS total_received
+        FROM customer_payments
+        WHERE 1 = 1
+        ${paymentDateFilter}
+      `,
+      paymentParams,
+    );
 
     // ------------------------------------
-    // OUTSTANDING AND OVERDUE AMOUNTS
+    // OUTSTANDING AND OVERDUE - ALL YEARS
     // ------------------------------------
     const [outstandingRows] = await db.execute<RowDataPacket[]>(`
       SELECT
@@ -97,93 +189,127 @@ export class DashboardModel {
     `);
 
     // ------------------------------------
-    // INVOICE STATUS SUMMARY
+    // INVOICE STATUS - SELECTED FY
     // ------------------------------------
-    const [invoiceStatusRows] = await db.execute<RowDataPacket[]>(`
-      SELECT
-        status,
-        COUNT(*) AS total
-      FROM invoices
-      GROUP BY status
-      ORDER BY status
-    `);
+    const invoiceStatusWhere = financialYear === 'ALL'
+      ? ''
+      : 'WHERE invoice_date >= ? AND invoice_date < ?';
+
+    const [invoiceStatusRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT
+          status,
+          COUNT(*) AS total
+        FROM invoices
+        ${invoiceStatusWhere}
+        GROUP BY status
+        ORDER BY status
+      `,
+      dateParams,
+    );
 
     // ------------------------------------
-    // MONTHLY SALES - LAST SIX MONTHS
+    // MONTHLY SALES - SELECTED FY
     // ------------------------------------
-    const [monthlySalesRows] = await db.execute<RowDataPacket[]>(`
-      SELECT
-        DATE_FORMAT(invoice_date, '%Y-%m') AS month_key,
-        COALESCE(SUM(total_amount), 0) AS total_sales,
-        COUNT(*) AS invoice_count
-      FROM invoices
-      WHERE invoice_date >= DATE_SUB(
-        DATE_FORMAT(CURDATE(), '%Y-%m-01'),
-        INTERVAL 5 MONTH
-      )
-      AND invoice_date < DATE_ADD(
-        LAST_DAY(CURDATE()), INTERVAL 1 DAY
-      )
-      AND status <> 'DRAFT'
-      GROUP BY DATE_FORMAT(invoice_date, '%Y-%m')
-      ORDER BY month_key
-    `);
+    const monthlySalesWhere = financialYear === 'ALL'
+      ? ''
+      : 'WHERE invoice_date >= ? AND invoice_date < ?';
+
+    const [monthlySalesRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT
+          DATE_FORMAT(invoice_date, '%Y-%m') AS month_key,
+          COALESCE(SUM(total_amount), 0) AS total_sales,
+          COUNT(*) AS invoice_count
+        FROM invoices
+        ${monthlySalesWhere}
+        ${financialYear === 'ALL' ? 'WHERE' : 'AND'} status <> 'DRAFT'
+        GROUP BY DATE_FORMAT(invoice_date, '%Y-%m')
+        ORDER BY month_key
+      `,
+      dateParams,
+    );
 
     // ------------------------------------
-    // RECENT INVOICES
+    // RECENT INVOICES - SELECTED FY
     // ------------------------------------
-    const [recentInvoiceRows] = await db.execute<RowDataPacket[]>(`
-      SELECT
-        i.id,
-        i.invoice_no,
-        i.invoice_date,
-        i.total_amount,
-        i.status,
-        c.name AS customer_name,
-        c.customer_code
-      FROM invoices i
-      INNER JOIN customers c ON c.id = i.customer_id
-      ORDER BY i.invoice_date DESC, i.id DESC
-      LIMIT 5
-    `);
+    const recentInvoiceWhere = financialYear === 'ALL'
+      ? ''
+      : 'WHERE i.invoice_date >= ? AND i.invoice_date < ?';
+
+    const [recentInvoiceRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT
+          i.id,
+          i.invoice_no,
+          i.invoice_date,
+          i.total_amount,
+          i.status,
+          c.name AS customer_name,
+          c.customer_code
+        FROM invoices i
+        INNER JOIN customers c ON c.id = i.customer_id
+        ${recentInvoiceWhere}
+        ORDER BY i.invoice_date DESC, i.id DESC
+        LIMIT 5
+      `,
+      dateParams,
+    );
 
     // ------------------------------------
-    // RECENT PAYMENTS
+    // RECENT PAYMENTS - SELECTED FY
     // ------------------------------------
-    const [recentPaymentRows] = await db.execute<RowDataPacket[]>(`
-      SELECT
-        p.id,
-        p.payment_no,
-        p.payment_date,
-        p.amount,
-        p.payment_method,
-        c.name AS customer_name,
-        c.customer_code
-      FROM customer_payments p
-      INNER JOIN customers c ON c.id = p.customer_id
-      ORDER BY p.payment_date DESC, p.id DESC
-      LIMIT 5
-    `);
+    const recentPaymentWhere = financialYear === 'ALL'
+      ? ''
+      : 'WHERE p.payment_date >= ? AND p.payment_date < ?';
+
+    const [recentPaymentRows] = await db.execute<RowDataPacket[]>(
+      `
+        SELECT
+          p.id,
+          p.payment_no,
+          p.payment_date,
+          p.amount,
+          p.payment_method,
+          c.name AS customer_name,
+          c.customer_code
+        FROM customer_payments p
+        INNER JOIN customers c ON c.id = p.customer_id
+        ${recentPaymentWhere}
+        ORDER BY p.payment_date DESC, p.id DESC
+        LIMIT 5
+      `,
+      dateParams,
+    );
 
     return {
+      financial_year: financialYear,
+      current_financial_year: currentFinancialYear,
+
       summary: {
         total_customers: Number(customerRows[0]?.total || 0),
         total_products: Number(productRows[0]?.total || 0),
-        quotations_this_month: Number(quotationRows[0]?.total || 0),
-        invoices_this_month: Number(
-          invoiceSummaryRows[0]?.total_invoices || 0
+
+        quotations_this_fy: Number(quotationRows[0]?.total || 0),
+
+        invoices_this_fy: Number(
+          invoiceSummaryRows[0]?.total_invoices || 0,
         ),
-        sales_this_month: Number(
-          invoiceSummaryRows[0]?.total_sales || 0
+
+        sales_this_fy: Number(
+          invoiceSummaryRows[0]?.total_sales || 0,
         ),
-        payments_this_month: Number(
-          paymentSummaryRows[0]?.total_received || 0
+
+        payments_this_fy: Number(
+          paymentSummaryRows[0]?.total_received || 0,
         ),
+
         outstanding_amount: Number(
-          outstandingRows[0]?.outstanding_amount || 0
+          outstandingRows[0]?.outstanding_amount || 0,
         ),
+
         overdue_amount: Number(
-          outstandingRows[0]?.overdue_amount || 0
+          outstandingRows[0]?.overdue_amount || 0,
         ),
       },
 

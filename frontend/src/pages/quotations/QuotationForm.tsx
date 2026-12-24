@@ -330,7 +330,7 @@ export default function QuotationForm() {
         <button
           type="button"
           onClick={() => navigate('/quotations')}
-          className="rounded border px-4 py-2"
+          className="rounded border px-4 py-2 border-gray-300"
         >
           Back
         </button>
@@ -345,12 +345,12 @@ export default function QuotationForm() {
       )}
 
       <form onSubmit={saveQuotation} className="space-y-6">
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
           <h2 className="mb-4 font-semibold">Quotation Details</h2>
 
           <div className="text-left grid gap-4 md:grid-cols-3">
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Customer *
               </label>
               <input
@@ -361,7 +361,7 @@ export default function QuotationForm() {
                   setForm((prev) => ({ ...prev, customer_id: 0 }));
                 }}
                 placeholder="Search customer"
-                className="w-full rounded border p-2"
+                className="w-full rounded border p-2 border-gray-300"
               />
               {errors.customer_id && (
                 <p className="text-sm text-red-600">{errors.customer_id}</p>
@@ -387,7 +387,7 @@ export default function QuotationForm() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Quotation Date *
               </label>
               <input
@@ -399,7 +399,7 @@ export default function QuotationForm() {
                     quotation_date: e.target.value,
                   }))
                 }
-                className="w-full rounded border p-2"
+                className="w-full rounded border p-2 border-gray-300"
               />
               {errors.quotation_date && (
                 <p className="text-sm text-red-600">
@@ -409,7 +409,7 @@ export default function QuotationForm() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Valid Until
               </label>
               <input
@@ -421,7 +421,7 @@ export default function QuotationForm() {
                     valid_until: e.target.value || null,
                   }))
                 }
-                className="w-full rounded border p-2"
+                className="w-full rounded border p-2 border-gray-300"
               />
               {errors.valid_until && (
                 <p className="text-sm text-red-600">{errors.valid_until}</p>
@@ -437,18 +437,18 @@ export default function QuotationForm() {
           )}
         </section>
 
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border bg-white p-5 border-gray-200 shadow-sm">
           <h2 className="mb-4 font-semibold">Quotation Items</h2>
           <div className="text-left">
           <input
             value={productSearch}
             onChange={(e) => setProductSearch(e.target.value)}
             placeholder="Search product by name or SKU"
-            className="mb-2 w-full rounded border p-2"
+            className="mb-2 w-full rounded border p-2 border-gray-300"
           />
 
           {products.length > 0 && (
-            <div className="mb-4 rounded border">
+            <div className="mb-4 rounded border border-gray-300 bg-white max-h-48 overflow-auto">
               {products.map((product) => (
                 <button
                   type="button"
@@ -468,9 +468,9 @@ export default function QuotationForm() {
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[750px] border-collapse text-sm">
-              <thead>
-                <tr className="bg-gray-50 text-left">
+            <table className="w-full min-w-[750px] border-collapse text-sm boder-gray-300">
+              <thead className="bg-gray-50 border-gray-300">
+                <tr className="bg-gray-50 text-left border-gray-300">
                   <th className="border p-2">Description</th>
                   <th className="border p-2">Qty</th>
                   <th className="border p-2">Unit</th>
@@ -579,7 +579,7 @@ export default function QuotationForm() {
           </div>
         </section>
 
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border bg-white p-5 border-gray-200 shadow-sm">
           <h2 className="mb-4 font-semibold">GST Details</h2>
 
           {!selectedCustomer ? (
@@ -656,7 +656,7 @@ export default function QuotationForm() {
           )}
         </section>
 
-        <section className="rounded border bg-white p-5">
+        <section className="rounded border bg-white p-5 border-gray-200 shadow-sm">
           <h2 className="mb-4 font-semibold">Notes and Summary</h2>
 
           <textarea
@@ -666,7 +666,7 @@ export default function QuotationForm() {
               setForm((prev) => ({ ...prev, notes: e.target.value }))
             }
             placeholder="Quotation notes"
-            className="mb-5 w-full rounded border p-2"
+            className="mb-5 w-full rounded border p-2 border-gray-300"
           />
 
           <div className="ml-auto max-w-sm space-y-2 text-sm">

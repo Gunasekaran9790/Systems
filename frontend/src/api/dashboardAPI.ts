@@ -4,10 +4,10 @@ import { apiRequest } from './client';
 export interface DashboardSummary {
   total_customers: number;
   total_products: number;
-  quotations_this_month: number;
-  invoices_this_month: number;
-  sales_this_month: number;
-  payments_this_month: number;
+  quotations_this_fy: number;
+  invoices_this_fy: number;
+  sales_this_fy: number;
+  payments_this_fy: number;
   outstanding_amount: number;
   overdue_amount: number;
 }
@@ -44,6 +44,8 @@ export interface DashboardRecentPayment {
 }
 
 export interface DashboardData {
+  financial_year: string;
+  current_financial_year: string;
   summary: DashboardSummary;
   invoice_status: DashboardInvoiceStatus[];
   monthly_sales: DashboardMonthlySales[];
@@ -57,5 +59,12 @@ export interface DashboardResponse {
   data: DashboardData;
 }
 
-export const getDashboard = (): Promise<DashboardResponse> =>
-  apiRequest<DashboardResponse>('/dashboard');
+export const getDashboard = (
+  financialYear?: string,
+): Promise<DashboardResponse> => {
+  const query = financialYear
+    ? `?financial_year=${encodeURIComponent(financialYear)}`
+    : '';
+
+  return apiRequest<DashboardResponse>(`/dashboard${query}`);
+};

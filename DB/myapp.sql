@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 18, 2026 at 11:04 AM
+-- Generation Time: Dec 24, 2026 at 06:25 AM
 -- Server version: 8.0.44
 -- PHP Version: 8.5.12
 
@@ -97,13 +97,12 @@ CREATE TABLE `customers` (
 
 INSERT INTO `customers` (`id`, `customer_code`, `name`, `company_name`, `phone_1`, `phone_2`, `email`, `address_line_1`, `address_line_2`, `city`, `state`, `state_code`, `zipcode`, `country`, `tax_number`, `tax_number_type`, `credit_limit`, `opening_balance`, `status`, `created_at`, `updated_at`) VALUES
 (2, 'asa12', 'asa', 'sas', '9876543210', NULL, 'asa12@gmauil.com', 'sas', 'asas', 'asa', 'Tamil Nadu', NULL, '121212', 'India', 'qwq', NULL, 1250.00, 0.00, 'ACTIVE', '2026-10-30 05:51:39', '2026-11-03 14:31:29'),
-(3, 'Test', 'cus name', 'c name', '9876543210', '', 'testtest@gmail.com', 'addr', 'addr2', 'city', 'Tamil Nadu', NULL, '642109', 'India', '12121212121212121212121212121212121', '', 0.00, 0.00, 'ACTIVE', '2026-10-31 08:11:42', '2026-10-31 08:11:42'),
 (6, 'test 2', 'aas', 'asasa', '9790696480', '', 'rrr@gmail.com', 'ssd', 'ds', 's', 'Tamil Nadu', NULL, '100001', 'India', '43434', '', 0.00, 0.00, 'ACTIVE', '2026-10-31 08:13:39', '2026-10-31 08:13:39'),
 (7, 'test 3', 'ds', 'sd', '9876543210', NULL, NULL, 'sd', 'dsd', 'ddf', 'Tamil Nadu', NULL, '121212', 'India', 'sds', NULL, 0.00, 0.00, 'INACTIVE', '2026-10-31 09:17:54', '2026-11-03 14:31:34'),
 (8, 'test 4', 'dsd', 'sdsd', '9876541230', '9876542365', 'sda@asa.com', 'asas', 'asas', 'd', 'Tamil Nadu', NULL, '121245', 'India', 'sd', NULL, 0.00, 0.00, 'INACTIVE', '2026-10-31 10:06:04', '2026-11-09 07:38:00'),
 (9, 'Test 6', 'sas', 'ass', '9876541230', '', '', 'asds', 'dsd', 'cbe', 'Tamil Nadu', NULL, '100201', 'India', '121221', '', 0.00, 0.00, 'ACTIVE', '2026-11-09 07:39:08', '2026-11-09 07:39:08'),
-(10, 'Test 7', 'test 7', 'sds', '9876543210', NULL, 'gunasekaran.w2ds@gmail.com', 'asa', 'asas', 'asa', 'Tamil Nadu', NULL, '122222', 'India', '12121212', NULL, 0.00, 0.00, 'ACTIVE', '2026-11-16 07:19:01', '2026-11-16 07:25:56'),
-(11, 'Test 8', 'asa', 'ss', '8796543210', NULL, 'gunasekaran.w2ds@gmail.com', 'asas', 'asas', 'asa', 'Tamil Nadu', '33', '642109', 'India', '12121212', '12121212', 0.00, 0.00, 'ACTIVE', '2026-11-16 07:37:04', '2026-11-16 08:16:11');
+(10, 'Test 7', 'test 7', 'sds', '9876543210', NULL, 'gunasekaran.w2ds@gmail.com', 'asa', 'asas', 'asa', 'Kerala', '32', '122222', 'India', '12121212', NULL, 0.00, 0.00, 'ACTIVE', '2026-11-16 07:19:01', '2026-12-04 17:32:41'),
+(11, 'Test 8', 'Test 8', 'ss', '8796543210', NULL, 'gunasekaran.w2ds@gmail.com', 'asas', 'asas', 'asa', 'Tamil Nadu', '33', '642109', 'India', '12121212', '12121212', 0.00, 0.00, 'ACTIVE', '2026-11-16 07:37:04', '2026-12-02 12:20:08');
 
 -- --------------------------------------------------------
 
@@ -124,6 +123,19 @@ CREATE TABLE `customer_payments` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Dumping data for table `customer_payments`
+--
+
+INSERT INTO `customer_payments` (`id`, `payment_no`, `customer_id`, `payment_date`, `amount`, `payment_method`, `reference_no`, `notes`, `created_by`, `created_at`) VALUES
+(1, 'PAY-000001', 11, '2026-12-03', 30.68, 'CASH', NULL, NULL, 1, '2026-12-03 09:54:01'),
+(2, 'PAY-000002', 11, '2026-12-03', 50.00, 'CASH', NULL, NULL, 1, '2026-12-03 11:38:01'),
+(3, 'PAY-000003', 11, '2026-12-03', 50.00, 'CASH', NULL, NULL, 1, '2026-12-03 11:38:51'),
+(4, 'PAY-000004', 11, '2026-12-04', 300.00, 'CASH', NULL, NULL, 1, '2026-12-04 11:11:59'),
+(5, 'PAY-000005', 11, '2026-12-04', 10.00, 'BANK', NULL, NULL, 1, '2026-12-04 17:01:53'),
+(6, 'PAY-000006', 10, '2026-12-04', 23.00, 'CASH', NULL, NULL, 1, '2026-12-04 17:35:38'),
+(7, 'PAY-000007', 10, '2026-12-04', 23.60, 'CASH', NULL, NULL, 1, '2026-12-04 17:36:26');
+
 -- --------------------------------------------------------
 
 --
@@ -136,6 +148,41 @@ CREATE TABLE `customer_payment_allocations` (
   `invoice_id` bigint UNSIGNED NOT NULL,
   `amount` decimal(15,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `customer_payment_allocations`
+--
+
+INSERT INTO `customer_payment_allocations` (`id`, `payment_id`, `invoice_id`, `amount`) VALUES
+(1, 1, 4, 30.68),
+(2, 3, 3, 50.00),
+(3, 4, 5, 260.00),
+(4, 4, 7, 40.00),
+(5, 5, 9, 10.00),
+(6, 7, 10, 23.60);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `document_sequences`
+--
+
+CREATE TABLE `document_sequences` (
+  `id` bigint UNSIGNED NOT NULL,
+  `document_type` varchar(10) NOT NULL,
+  `financial_year` varchar(5) NOT NULL,
+  `last_number` bigint UNSIGNED NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `document_sequences`
+--
+
+INSERT INTO `document_sequences` (`id`, `document_type`, `financial_year`, `last_number`) VALUES
+(1, 'QT', '26-27', 3),
+(2, 'QT', '27-28', 1),
+(5, 'IN', '26-27', 1),
+(6, 'INV', '26-27', 1);
 
 -- --------------------------------------------------------
 
@@ -154,13 +201,36 @@ CREATE TABLE `invoices` (
   `subtotal` decimal(15,2) NOT NULL DEFAULT '0.00',
   `discount_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
   `tax_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `cgst_rate` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `sgst_rate` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `igst_rate` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `cgst_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `sgst_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+  `igst_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
   `total_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
-  `status` enum('UNPAID','PARTIALLY_PAID','PAID','OVERDUE','CANCELLED') NOT NULL DEFAULT 'UNPAID',
+  `status` enum('DRAFT','UNPAID','PARTIALLY_PAID','PAID','OVERDUE','CANCELLED') NOT NULL DEFAULT 'DRAFT',
   `notes` text,
   `created_by` bigint UNSIGNED NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `invoices`
+--
+
+INSERT INTO `invoices` (`id`, `invoice_no`, `customer_id`, `quotation_id`, `proforma_invoice_id`, `invoice_date`, `due_date`, `subtotal`, `discount_amount`, `tax_amount`, `cgst_rate`, `sgst_rate`, `igst_rate`, `cgst_amount`, `sgst_amount`, `igst_amount`, `total_amount`, `status`, `notes`, `created_by`, `created_at`, `updated_at`) VALUES
+(3, 'INV-00001', 11, 2, NULL, '2026-11-27', NULL, 50.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 50.00, 'PAID', 'Testing', 1, '2026-11-27 09:42:41', '2026-12-03 11:38:51'),
+(4, 'INV-00002', 11, 1, NULL, '2026-11-29', NULL, 26.00, 4.00, 4.68, 9.00, 9.00, 0.00, 2.34, 2.34, 0.00, 30.68, 'PAID', '', 1, '2026-11-29 10:07:59', '2026-12-03 09:54:01'),
+(5, 'INV-00003', 11, 3, NULL, '2026-12-03', NULL, 290.00, 10.00, 52.20, 9.00, 9.00, 0.00, 26.10, 26.10, 0.00, 342.20, 'PARTIALLY_PAID', '', 1, '2026-12-03 11:42:49', '2026-12-04 11:11:59'),
+(6, 'IN-00001', 11, NULL, NULL, '2026-12-04', NULL, 40.00, 10.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 40.00, 'DRAFT', 'Invoice', 1, '2026-12-04 10:13:49', '2026-12-04 10:13:49'),
+(7, 'IN-00002', 11, NULL, NULL, '2026-12-04', NULL, 40.00, 10.00, 7.20, 9.00, 9.00, 0.00, 3.60, 3.60, 0.00, 47.20, 'PARTIALLY_PAID', 'sample direct invoice', 1, '2026-12-04 11:10:16', '2026-12-04 11:11:59'),
+(8, 'INV-00004', 11, 5, NULL, '2026-12-04', NULL, 30.00, 0.00, 5.40, 9.00, 9.00, 0.00, 2.70, 2.70, 0.00, 35.40, 'UNPAID', '', 1, '2026-12-04 11:28:20', '2026-12-18 08:39:51'),
+(9, 'INV-00005', 11, 6, NULL, '2026-12-04', NULL, 15.00, 5.00, 2.70, 9.00, 9.00, 0.00, 1.35, 1.35, 0.00, 17.70, 'PARTIALLY_PAID', '', 1, '2026-12-04 16:59:51', '2026-12-04 17:01:53'),
+(10, 'INV-00006', 10, 7, NULL, '2026-12-04', NULL, 20.00, 0.00, 3.60, 0.00, 0.00, 18.00, 0.00, 0.00, 3.60, 23.60, 'PAID', '', 1, '2026-12-04 17:34:09', '2026-12-04 17:36:26'),
+(11, 'IN-00003', 11, NULL, NULL, '2026-12-04', NULL, 30.00, 0.00, 5.40, 9.00, 9.00, 0.00, 2.70, 2.70, 0.00, 35.40, 'UNPAID', '', 1, '2026-12-04 17:39:55', '2026-12-17 15:35:52'),
+(12, 'IN-26-27-00001', 11, NULL, NULL, '2026-12-22', NULL, 20.00, 0.00, 3.60, 9.00, 9.00, 0.00, 1.80, 1.80, 0.00, 23.60, 'DRAFT', 'Sample Direct invoice', 1, '2026-12-22 15:04:24', '2026-12-22 15:04:24'),
+(13, 'INV-26-27-00001', 11, 11, NULL, '2026-12-22', NULL, 30.00, 0.00, 5.40, 9.00, 9.00, 0.00, 2.70, 2.70, 0.00, 35.40, 'DRAFT', 'Sample', 1, '2026-12-22 15:04:42', '2026-12-22 15:04:42');
 
 -- --------------------------------------------------------
 
@@ -174,12 +244,35 @@ CREATE TABLE `invoice_items` (
   `product_id` bigint UNSIGNED DEFAULT NULL,
   `description` varchar(500) NOT NULL,
   `quantity` decimal(15,3) NOT NULL,
+  `unit` varchar(50) DEFAULT NULL,
   `unit_price` decimal(15,2) NOT NULL,
   `discount_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
   `tax_rate` decimal(5,2) NOT NULL DEFAULT '0.00',
   `tax_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
-  `amount` decimal(15,2) NOT NULL
+  `total_amount` decimal(15,2) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `invoice_items`
+--
+
+INSERT INTO `invoice_items` (`id`, `invoice_id`, `product_id`, `description`, `quantity`, `unit`, `unit_price`, `discount_amount`, `tax_rate`, `tax_amount`, `total_amount`, `created_at`) VALUES
+(3, 3, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-11-27 09:42:41'),
+(4, 3, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-11-27 09:42:41'),
+(5, 4, 2, 'PROD 2', 2.000, 'PCS', 10.00, 2.00, 0.00, 0.00, 18.00, '2026-11-29 10:07:59'),
+(6, 4, 1, 'P1', 1.000, 'PCS', 10.00, 2.00, 0.00, 0.00, 8.00, '2026-11-29 10:07:59'),
+(7, 5, 2, 'PROD 2', 10.000, 'PCS', 30.00, 10.00, 0.00, 0.00, 290.00, '2026-12-03 11:42:49'),
+(8, 6, 3, 'Sample', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-12-04 10:13:49'),
+(9, 6, 2, 'Testing', 1.000, 'PCS', 30.00, 10.00, 0.00, 0.00, 20.00, '2026-12-04 10:13:49'),
+(10, 7, 3, 'Sample', 1.000, 'PCS', 20.00, 10.00, 18.00, 1.80, 10.00, '2026-12-04 11:10:16'),
+(11, 7, 2, 'Testing', 1.000, 'PCS', 30.00, 0.00, 18.00, 5.40, 30.00, '2026-12-04 11:10:16'),
+(12, 8, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-12-04 11:28:20'),
+(13, 9, 3, 'Ramesh', 1.000, 'PCS', 20.00, 5.00, 0.00, 0.00, 15.00, '2026-12-04 16:59:51'),
+(14, 10, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-12-04 17:34:09'),
+(15, 11, 2, 'Testing', 1.000, 'PCS', 30.00, 0.00, 18.00, 5.40, 30.00, '2026-12-04 17:39:55'),
+(16, 12, 3, 'Sample', 1.000, 'PCS', 20.00, 0.00, 18.00, 3.60, 20.00, '2026-12-22 15:04:24'),
+(17, 13, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-12-22 15:04:42');
 
 -- --------------------------------------------------------
 
@@ -210,7 +303,7 @@ CREATE TABLE `products` (
 INSERT INTO `products` (`id`, `sku`, `name`, `description`, `unit`, `purchase_price`, `selling_price`, `tax_rate`, `stock_quantity`, `minimum_stock`, `status`, `created_at`, `updated_at`) VALUES
 (1, 'PRO1', 'P1', 'Sample', 'PCS', 0.00, 0.00, 0.00, 0.000, 0.000, 'ACTIVE', '2026-11-02 11:15:11', '2026-11-02 11:26:41'),
 (2, 'PRO2', 'PROD 2', 'Testing', 'PCS', 0.00, 30.00, 0.00, 0.000, 0.000, 'ACTIVE', '2026-11-02 11:34:12', '2026-11-16 09:38:16'),
-(3, 'PRO3', 'Ramesh', 'Sample', 'PCS', 0.00, 20.00, 0.00, 0.000, 0.000, 'ACTIVE', '2026-11-09 07:41:01', '2026-11-16 09:38:04');
+(3, 'PRO3', 'Ramesh', 'Sample', 'PCS', 0.00, 20.00, 9.00, 0.000, 0.000, 'ACTIVE', '2026-11-09 07:41:01', '2026-12-04 10:20:17');
 
 -- --------------------------------------------------------
 
@@ -333,8 +426,17 @@ CREATE TABLE `quotations` (
 --
 
 INSERT INTO `quotations` (`id`, `quotation_no`, `customer_id`, `quotation_date`, `valid_until`, `revision_no`, `root_quotation_id`, `subtotal`, `discount_amount`, `tax_amount`, `cgst_rate`, `sgst_rate`, `igst_rate`, `cgst_amount`, `sgst_amount`, `igst_amount`, `total_amount`, `status`, `notes`, `revision_reason`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, 'QT-00001', 11, '2026-11-15', NULL, 0, NULL, 26.00, 4.00, 4.68, 9.00, 9.00, 0.00, 2.34, 2.34, 0.00, 30.68, 'SENT', 'Sample', NULL, 1, '2026-11-16 09:37:09', '2026-11-18 06:53:15'),
-(2, 'QT-00002', 11, '2026-11-16', NULL, 0, NULL, 50.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 50.00, 'ACCEPTED', NULL, NULL, 1, '2026-11-16 09:39:07', '2026-11-18 06:45:13');
+(1, 'QT-00001', 11, '2026-11-15', NULL, 0, NULL, 26.00, 4.00, 4.68, 9.00, 9.00, 0.00, 2.34, 2.34, 0.00, 30.68, 'ACCEPTED', 'Sample', NULL, 1, '2026-11-16 09:37:09', '2026-11-29 10:07:44'),
+(2, 'QT-00002', 11, '2026-11-16', NULL, 0, NULL, 50.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 50.00, 'ACCEPTED', NULL, NULL, 1, '2026-11-16 09:39:07', '2026-11-18 06:45:13'),
+(3, 'QT-00003', 11, '2026-12-03', NULL, 0, NULL, 290.00, 10.00, 52.20, 9.00, 9.00, 0.00, 26.10, 26.10, 0.00, 342.20, 'ACCEPTED', NULL, NULL, 1, '2026-12-03 11:39:55', '2026-12-03 11:40:11'),
+(4, 'QT-00004', 11, '2026-12-04', NULL, 0, NULL, 20.00, 0.00, 3.60, 9.00, 9.00, 0.00, 1.80, 1.80, 0.00, 23.60, 'DRAFT', 'sample note', NULL, 1, '2026-12-04 10:21:34', '2026-12-04 10:21:34'),
+(5, 'QT-00005', 11, '2026-12-04', NULL, 0, NULL, 30.00, 0.00, 5.40, 9.00, 9.00, 0.00, 2.70, 2.70, 0.00, 35.40, 'ACCEPTED', NULL, NULL, 1, '2026-12-04 11:27:48', '2026-12-04 11:28:07'),
+(6, 'QT-00006', 11, '2026-12-04', NULL, 0, NULL, 15.00, 5.00, 2.70, 9.00, 9.00, 0.00, 1.35, 1.35, 0.00, 17.70, 'ACCEPTED', NULL, NULL, 1, '2026-12-04 16:58:17', '2026-12-04 16:59:03'),
+(7, 'QT-00007', 10, '2026-12-04', NULL, 0, NULL, 20.00, 0.00, 3.60, 0.00, 0.00, 18.00, 0.00, 0.00, 3.60, 23.60, 'ACCEPTED', NULL, NULL, 1, '2026-12-04 17:33:28', '2026-12-04 17:33:44'),
+(8, 'QT-26-27-00001', 11, '2026-12-08', NULL, 0, NULL, 20.00, 0.00, 3.60, 9.00, 9.00, 0.00, 1.80, 1.80, 0.00, 23.60, 'DRAFT', 'no changes', NULL, 1, '2026-12-08 12:06:23', '2026-12-08 12:06:23'),
+(9, 'QT-27-28-00001', 11, '2027-04-01', NULL, 0, NULL, 30.00, 0.00, 5.40, 9.00, 9.00, 0.00, 2.70, 2.70, 0.00, 35.40, 'DRAFT', 'financial year 27-28', NULL, 1, '2026-12-08 12:20:59', '2026-12-08 12:20:59'),
+(10, 'QT-26-27-00002', 11, '2026-12-08', NULL, 0, NULL, 20.00, 0.00, 3.60, 9.00, 9.00, 0.00, 1.80, 1.80, 0.00, 23.60, 'DRAFT', '26-27', NULL, 1, '2026-12-08 12:21:24', '2026-12-08 12:21:24'),
+(11, 'QT-26-27-00003', 11, '2026-12-17', NULL, 0, NULL, 30.00, 0.00, 5.40, 9.00, 9.00, 0.00, 2.70, 2.70, 0.00, 35.40, 'ACCEPTED', NULL, NULL, 1, '2026-12-17 15:42:24', '2026-12-18 08:44:12');
 
 -- --------------------------------------------------------
 
@@ -365,7 +467,16 @@ INSERT INTO `quotation_items` (`id`, `quotation_id`, `product_id`, `description`
 (3, 2, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-11-16 09:39:07'),
 (4, 2, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-11-16 09:39:07'),
 (5, 1, 2, 'PROD 2', 2.000, 'PCS', 10.00, 2.00, 0.00, 0.00, 18.00, '2026-11-16 10:34:12'),
-(6, 1, 1, 'P1', 1.000, 'PCS', 10.00, 2.00, 0.00, 0.00, 8.00, '2026-11-16 10:34:12');
+(6, 1, 1, 'P1', 1.000, 'PCS', 10.00, 2.00, 0.00, 0.00, 8.00, '2026-11-16 10:34:12'),
+(7, 3, 2, 'PROD 2', 10.000, 'PCS', 30.00, 10.00, 0.00, 0.00, 290.00, '2026-12-03 11:39:55'),
+(8, 4, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-12-04 10:21:34'),
+(9, 5, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-12-04 11:27:48'),
+(10, 6, 3, 'Ramesh', 1.000, 'PCS', 20.00, 5.00, 0.00, 0.00, 15.00, '2026-12-04 16:58:17'),
+(11, 7, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-12-04 17:33:28'),
+(12, 8, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-12-08 12:06:23'),
+(13, 9, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-12-08 12:20:59'),
+(14, 10, 3, 'Ramesh', 1.000, 'PCS', 20.00, 0.00, 0.00, 0.00, 20.00, '2026-12-08 12:21:24'),
+(15, 11, 2, 'PROD 2', 1.000, 'PCS', 30.00, 0.00, 0.00, 0.00, 30.00, '2026-12-17 15:42:24');
 
 -- --------------------------------------------------------
 
@@ -383,7 +494,7 @@ CREATE TABLE `quotation_sequences` (
 --
 
 INSERT INTO `quotation_sequences` (`id`, `last_number`) VALUES
-(1, 2);
+(1, 11);
 
 -- --------------------------------------------------------
 
@@ -516,7 +627,8 @@ ALTER TABLE `customer_payments`
   ADD UNIQUE KEY `payment_no` (`payment_no`),
   ADD KEY `fk_customer_payment_user` (`created_by`),
   ADD KEY `idx_customer_payment_customer` (`customer_id`),
-  ADD KEY `idx_customer_payment_date` (`payment_date`);
+  ADD KEY `idx_customer_payment_date` (`payment_date`),
+  ADD KEY `idx_customer_payment_customer_date` (`customer_id`,`payment_date`);
 
 --
 -- Indexes for table `customer_payment_allocations`
@@ -527,12 +639,19 @@ ALTER TABLE `customer_payment_allocations`
   ADD KEY `idx_payment_allocation_invoice` (`invoice_id`);
 
 --
+-- Indexes for table `document_sequences`
+--
+ALTER TABLE `document_sequences`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_document_sequence` (`document_type`,`financial_year`);
+
+--
 -- Indexes for table `invoices`
 --
 ALTER TABLE `invoices`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `invoice_no` (`invoice_no`),
-  ADD KEY `fk_invoice_quotation` (`quotation_id`),
+  ADD UNIQUE KEY `unique_invoice_quotation` (`quotation_id`),
   ADD KEY `fk_invoice_proforma` (`proforma_invoice_id`),
   ADD KEY `fk_invoice_user` (`created_by`),
   ADD KEY `idx_invoice_customer` (`customer_id`),
@@ -682,25 +801,31 @@ ALTER TABLE `customers`
 -- AUTO_INCREMENT for table `customer_payments`
 --
 ALTER TABLE `customer_payments`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `customer_payment_allocations`
 --
 ALTER TABLE `customer_payment_allocations`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `document_sequences`
+--
+ALTER TABLE `document_sequences`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `invoices`
 --
 ALTER TABLE `invoices`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `invoice_items`
 --
 ALTER TABLE `invoice_items`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -736,13 +861,13 @@ ALTER TABLE `purchase_bill_items`
 -- AUTO_INCREMENT for table `quotations`
 --
 ALTER TABLE `quotations`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `quotation_items`
 --
 ALTER TABLE `quotation_items`
-  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `stock_movements`

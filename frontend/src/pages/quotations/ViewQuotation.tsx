@@ -31,11 +31,11 @@ export default function ViewQuotation() {
     Number(value || 0).toFixed(2);
 
   return (
-    <div className="p-6">
+    <div className="p-6- text-left">
       <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+        <h2 className="text-xl font-semibold">
           {quotation.quotation_no}
-        </h1>
+        </h2>
         <Link to="/quotations" className="rounded border px-4 py-2">
           Back
         </Link>
@@ -65,7 +65,7 @@ export default function ViewQuotation() {
           </div>
         </div>
 
-        <h2 className="mb-3 mt-8 font-semibold">Items</h2>
+        <h2 className="mb-3 mt-8 font-semibold pt-[20px]">Items</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50">

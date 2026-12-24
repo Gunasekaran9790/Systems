@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-
-import {
-  getProducts,
-  deleteProduct,
-  updateProductStatus,
-} from '../../api/productAPI';
-
+import { Eye, SquarePen, Trash2 } from 'lucide-react';
+import { getProducts, deleteProduct, updateProductStatus, } from '../../api/productAPI';
 import type { Product } from '../../types/productTypes';
 
 export default function ProductsList() {
@@ -173,7 +168,7 @@ export default function ProductsList() {
             setSearch(e.target.value);
             setCurrentPage(1);
           }}
-          className="w-full rounded-md border px-3 py-2 md:w-80"
+          className="w-full rounded-md border px-3 py-2 md:w-80 border-gray-300"
         />
 
         <span className="text-sm text-gray-500">
@@ -192,7 +187,7 @@ export default function ProductsList() {
       )}
 
       {/* Products Table */}
-      <div className="overflow-x-auto rounded-lg border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm bg-white">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-100 text-gray-700">
             <tr>
@@ -200,17 +195,17 @@ export default function ProductsList() {
               <th className="whitespace-nowrap p-3">SKU</th>
               <th className="whitespace-nowrap p-3">Product Name</th>
               <th className="whitespace-nowrap p-3">Unit</th>
-              <th className="whitespace-nowrap p-3">Purchase Price</th>
+              {/* <th className="whitespace-nowrap p-3">Purchase Price</th> */}
               <th className="whitespace-nowrap p-3">Selling Price</th>
               <th className="whitespace-nowrap p-3">Tax %</th>
-              <th className="whitespace-nowrap p-3">Stock</th>
-              <th className="whitespace-nowrap p-3">Min. Stock</th>
+              {/* <th className="whitespace-nowrap p-3">Stock</th>
+              <th className="whitespace-nowrap p-3">Min. Stock</th> */}
               <th className="whitespace-nowrap p-3">Status</th>
               <th className="whitespace-nowrap p-3 text-center">Actions</th>
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {/* {filteredProducts.map((product, index) => { */}
             {paginatedProducts.map((product, index) => {
               const busy = actionId === String(product.id);
@@ -236,9 +231,9 @@ export default function ProductsList() {
                     {product.unit}
                   </td>
 
-                  <td className="whitespace-nowrap p-3">
+                  {/* <td className="whitespace-nowrap p-3">
                     {Number(product.purchase_price).toFixed(2)}
-                  </td>
+                  </td> */}
 
                   <td className="whitespace-nowrap p-3">
                     {Number(product.selling_price).toFixed(2)}
@@ -248,13 +243,13 @@ export default function ProductsList() {
                     {Number(product.tax_rate).toFixed(2)}%
                   </td>
 
-                  <td className="whitespace-nowrap p-3">
+                  {/* <td className="whitespace-nowrap p-3">
                     {Number(product.stock_quantity).toFixed(3)}
                   </td>
 
                   <td className="whitespace-nowrap p-3">
                     {Number(product.minimum_stock).toFixed(3)}
-                  </td>
+                  </td> */}
 
                   <td className="p-3">
                     <select
@@ -283,23 +278,27 @@ export default function ProductsList() {
                         to={`/products/view/${product.id}`}
                         className="text-blue-600 hover:underline"
                       >
-                        View
+                        <div className="rounded-lg p-2 bg-blue-100 text-blue-600">
+                            <Eye size={21} aria-hidden="true" />
+                        </div>
                       </Link>
 
                       <Link
                         to={`/products/edit/${product.id}`}
                         className="text-green-600 hover:underline"
                       >
-                        Edit
+                        <div className="rounded-lg p-2 bg-amber-100 text-amber-600">
+                          <SquarePen size={21} aria-hidden="true" />
+                        </div>
                       </Link>
 
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleDelete(product)}
-                        className="text-red-600 hover:underline disabled:opacity-50"
+                        className="inline-flex items-center justify-center rounded-lg bg-red-100 p-2 text-red-600 transition-colors hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {busy ? 'Wait...' : 'Delete'}
+                        <Trash2 size={21} aria-hidden="true" />
                       </button>
                     </div>
                   </td>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteQuotation, getQuotations, updateQuotationStatus, downloadQuotationPDF, previewQuotationPDF,
 } from '../../api/quotationAPI';
-
+import { Eye, SquarePen, Trash2, FileDown, ExternalLink } from 'lucide-react';
 import type { Quotation, QuotationStatus, } from '../../types/quotationTypes';
 
 export default function QuotationList() {
@@ -212,16 +212,16 @@ const previewWindow = window.open('', '_blank');
             setCurrentPage(1);
           }}
           placeholder="Search quotation number"
-          className="mb-4 w-full rounded border p-2 md:max-w-sm"
+          className="w-full rounded-md border px-3 py-2 md:w-80 border-gray-300"
         />
         {/* Search quotation number or customer */}
         <span className="text-sm text-gray-500">
           Total quotations: {quotations.length}
         </span>
       </div>
-      <div className="overflow-x-auto rounded border bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-gray-100 text-gray-700">
             <tr>
               <th className="p-3 text-left">Quotation No</th>
               <th className="p-3 text-left">Customer</th>
@@ -232,10 +232,10 @@ const previewWindow = window.open('', '_blank');
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-gray-200">
             {/* {filtered.map((quotation) => ( */}
             {paginatedQuotations.map((quotation) => (
-              <tr key={quotation.id} className="border-t">
+              <tr key={quotation.id} className="border-t border-gray-200">
                 <td className="p-3 font-medium">
                   {quotation.quotation_no}
                 </td>
@@ -261,7 +261,7 @@ const previewWindow = window.open('', '_blank');
                         e.target.value as QuotationStatus,
                       )
                     }
-                    className="rounded border p-1"
+                    className="rounded-md border px-2 py-1 border-gray-300"
                   >
                     <option value={quotation.status}>
                       {quotation.status}
@@ -293,24 +293,28 @@ const previewWindow = window.open('', '_blank');
                       to={`/quotations/view/${quotation.id}`}
                       className="text-blue-600 hover:underline"
                     >
-                      View
+                      <div className="rounded-lg p-2 bg-blue-100 text-blue-600">
+                          <Eye size={21} aria-hidden="true" />
+                        </div>
                     </Link>
 
-                    {quotation.status === 'DRAFT' || quotation.status === 'SENT' && (
+                    {(quotation.status === 'DRAFT' || quotation.status === 'SENT') && (
                       <>
                         <Link
                           to={`/quotations/edit/${quotation.id}`}
                           className="text-green-600 hover:underline"
                         >
-                          Edit
+                          <div className="rounded-lg p-2 bg-amber-100 text-amber-600">
+                            <SquarePen size={21} aria-hidden="true" />
+                          </div>
                         </Link>
 
                         <button
                           type="button"
                           onClick={() => remove(quotation.id)}
-                          className="text-red-600 hover:underline"
-                        >
-                          Delete
+                          className="inline-flex items-center justify-center rounded-lg bg-red-100 p-2 text-red-600 transition-colors hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Trash2 size={21} aria-hidden="true" />
                         </button>
                       </>
                     )}
@@ -319,18 +323,19 @@ const previewWindow = window.open('', '_blank');
                       type="button"
                       onClick={() => generatePDF(quotation.id, quotation.quotation_no)}
                       disabled={downloadingId === quotation.id}
-                      className="text-purple-600 hover:underline disabled:opacity-50"
-                    >
-                      {downloadingId === quotation.id
+                      className="inline-flex items-center justify-center rounded-lg bg-slate-100 p-2 text-slate-600 transition-colors hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <FileDown size={21} aria-hidden="true" />
+                      {/* {downloadingId === quotation.id
                         ? 'Generating...'
-                        : 'Download PDF'}
+                        : 'Download PDF'} */}
                     </button>
 
                     <button
                         onClick={() => handlePreviewPDF(quotation.id)}
-                        className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700"
+                        className="inline-flex items-center justify-center rounded-lg bg-blue-100 p-2 text-blue-600 transition-colors hover:bg-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                        Preview PDF
+                          <ExternalLink size={21} aria-hidden="true" />
                     </button>
 
                   </div>
@@ -382,7 +387,7 @@ const previewWindow = window.open('', '_blank');
                 setItemsPerPage(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="rounded-md border px-2 py-1 text-sm"
+              className="rounded-md border px-2 py-1 border-gray-300"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>
@@ -396,7 +401,7 @@ const previewWindow = window.open('', '_blank');
             type="button"
             disabled={currentPage === 1 || totalPages === 0}
             onClick={() => setCurrentPage(prev => prev - 1)}
-            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40"
+            className="border-gray-300 rounded-md border px-3 py-1 text-sm disabled:opacity-40"
           >
             Previous
           </button>
@@ -410,7 +415,7 @@ const previewWindow = window.open('', '_blank');
               className={`rounded-md border px-3 py-1 text-sm ${
                 currentPage === page
                   ? 'border-blue-600 bg-blue-600 text-white'
-                  : 'hover:bg-gray-100'
+                  : 'hover:bg-gray-100 border-gray-300'
               }`}
             >
               {page}
@@ -420,7 +425,7 @@ const previewWindow = window.open('', '_blank');
           {/* Next */}
           <button type="button" disabled={currentPage === totalPages || totalPages === 0}
             onClick={() => setCurrentPage(prev => prev + 1)}
-            className="rounded-md border px-3 py-1 text-sm disabled:opacity-40" >
+            className="border-gray-300 rounded-md border px-3 py-1 text-sm disabled:opacity-40" >
             Next
           </button>
 

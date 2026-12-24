@@ -28,10 +28,17 @@ const formatCurrency = (value: number | string) =>
 const formatDate = (value: string) => {
   if (!value) return '-';
 
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
+  // Avoid timezone shifts when formatting SQL DATE values.
+  const datePart = value.split('T')[0];
+  const parts = datePart.split('-');
 
-  return date.toLocaleDateString('en-IN', {
+  if (parts.length !== 3) return value;
+
+  const [year, month, day] = parts.map(Number);
+
+  if (!year || !month || !day) return value;
+
+  return new Date(year, month - 1, day).toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -39,12 +46,38 @@ const formatDate = (value: string) => {
 };
 
 const formatMonth = (value: string) => {
-  const date = new Date(`${value}-01T12:00:00`);
+  const [year, month] = value.split('-').map(Number);
 
-  return date.toLocaleDateString('en-IN', {
+  if (!year || !month) return value;
+
+  return new Date(year, month - 1, 1).toLocaleDateString('en-IN', {
     month: 'short',
     year: '2-digit',
   });
+};
+
+const formatFinancialYear = (value: string) => {
+  if (value === 'ALL') return 'All Financial Years';
+
+  return `FY ${value}`;
+};
+
+const getFinancialYearOptions = (currentFinancialYear: string) => {
+  const startYear = Number(currentFinancialYear.split('-')[0]);
+
+  if (!startYear) return [];
+
+  const options = Array.from({ length: 6 }, (_, index) => {
+    const year = startYear - index;
+    const nextYear = year + 1;
+
+    return {
+      value: `${year}-${String(nextYear).slice(-2)}`,
+      label: `FY ${year}-${String(nextYear).slice(-2)}`,
+    };
+  });
+
+  return options;
 };
 
 const statusStyle = (status: string) => {
@@ -104,19 +137,23 @@ export default function Dashboard() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedFinancialYear, setSelectedFinancialYear] = useState('');
 
-  const loadDashboard = useCallback(async () => {
+  const loadDashboard = useCallback(async (financialYear?: string) => {
     try {
       setLoading(true);
       setError('');
 
-      const response = await getDashboard();
+      // No year supplied on first load:
+      // backend automatically uses the current financial year.
+      const response = await getDashboard(financialYear);
 
       if (!response.success) {
         throw new Error(response.message || 'Unable to load dashboard');
       }
 
       setDashboard(response.data);
+      setSelectedFinancialYear(response.data.financial_year);
     } catch (err) {
       console.error('Dashboard error:', err);
 
@@ -138,7 +175,10 @@ export default function Dashboard() {
     return (
       <section className="flex min-h-[300px] items-center justify-center">
         <div className="text-center">
-          <RefreshCw className="mx-auto animate-spin text-blue-600" size={30} />
+          <RefreshCw
+            className="mx-auto animate-spin text-blue-600"
+            size={30}
+          />
           <p className="mt-3 text-sm text-slate-500">
             Loading dashboard...
           </p>
@@ -168,6 +208,10 @@ export default function Dashboard() {
 
   const { summary } = dashboard;
 
+  const financialYearOptions = getFinancialYearOptions(
+    dashboard.current_financial_year,
+  );
+
   const maxSales = Math.max(
     1,
     ...dashboard.monthly_sales.map((item) => item.total_sales),
@@ -182,7 +226,7 @@ export default function Dashboard() {
     <section className="space-y-6">
 
       {/* HEADER */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-slate-900 text-left">
             Dashboard
@@ -193,18 +237,56 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadDashboard()}
-          disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-        >
-          <RefreshCw
-            size={16}
-            className={loading ? 'animate-spin' : ''}
-          />
-          Refresh
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+
+          {/* FINANCIAL YEAR SELECTOR */}
+          <div>
+            <label
+              htmlFor="dashboard-financial-year"
+              className="mb-1 block text-xs font-medium text-slate-500"
+            >
+              Financial Year
+            </label>
+
+            <select
+              id="dashboard-financial-year"
+              value={selectedFinancialYear}
+              onChange={(event) => {
+                void loadDashboard(event.target.value);
+              }}
+              disabled={loading}
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-50 sm:min-w-[190px]"
+            >
+              {financialYearOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                  {option.value === dashboard.current_financial_year
+                    ? ' (Current)'
+                    : ''}
+                </option>
+              ))}
+
+              <option value="ALL">All Financial Years</option>
+            </select>
+          </div>
+
+          {/* REFRESH BUTTON */}
+          <button
+            type="button"
+            onClick={() => {
+              // Refresh the currently selected financial year.
+              void loadDashboard(selectedFinancialYear || undefined);
+            }}
+            disabled={loading}
+            className="mt-0 inline-flex items-center justify-center gap-2 self-end rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? 'animate-spin' : ''}
+            />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -213,13 +295,25 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* SELECTED FINANCIAL YEAR */}
+      <div className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3">
+        <p className="text-sm font-medium text-blue-800">
+          Showing dashboard details for:{' '}
+          {formatFinancialYear(dashboard.financial_year)}
+        </p>
+        <p className="mt-1 text-xs text-blue-600">
+          Customer and product counts are all-time totals.
+          Outstanding and overdue amounts include all financial years.
+        </p>
+      </div>
+
       {/* SUMMARY CARDS */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
         <StatCard
           title="Total Customers"
           value={summary.total_customers.toLocaleString('en-IN')}
-          description="Registered customers"
+          description="Registered customers - all time"
           icon={Users}
           iconStyle="bg-blue-100 text-blue-600"
         />
@@ -227,39 +321,39 @@ export default function Dashboard() {
         <StatCard
           title="Total Products"
           value={summary.total_products.toLocaleString('en-IN')}
-          description="Products in your system"
+          description="Products in your system - all time"
           icon={Package}
           iconStyle="bg-purple-100 text-purple-600"
         />
 
         <StatCard
-          title="Quotations This Month"
-          value={String(summary.quotations_this_month)}
-          description="Created this month"
+          title="Quotations This FY"
+          value={String(summary.quotations_this_fy)}
+          description="Quotations in selected financial year"
           icon={FileText}
           iconStyle="bg-indigo-100 text-indigo-600"
         />
 
         <StatCard
-          title="Invoices This Month"
-          value={String(summary.invoices_this_month)}
-          description="Non-draft invoices"
+          title="Invoices This FY"
+          value={String(summary.invoices_this_fy)}
+          description="Non-draft invoices in selected FY"
           icon={Receipt}
           iconStyle="bg-teal-100 text-teal-600"
         />
 
         <StatCard
-          title="Sales This Month"
-          value={formatCurrency(summary.sales_this_month)}
-          description="Non-draft invoice value"
+          title="Sales This FY"
+          value={formatCurrency(summary.sales_this_fy)}
+          description="Non-draft invoice value in selected FY"
           icon={TrendingUp}
           iconStyle="bg-green-100 text-green-600"
         />
 
         <StatCard
           title="Payments Received"
-          value={formatCurrency(summary.payments_this_month)}
-          description="Payments recorded this month"
+          value={formatCurrency(summary.payments_this_fy)}
+          description="Payments recorded in selected FY"
           icon={IndianRupee}
           iconStyle="bg-emerald-100 text-emerald-600"
         />
@@ -267,7 +361,7 @@ export default function Dashboard() {
         <StatCard
           title="Outstanding Amount"
           value={formatCurrency(summary.outstanding_amount)}
-          description="Unpaid invoice balance"
+          description="Unpaid invoice balance - all years"
           icon={Wallet}
           iconStyle="bg-orange-100 text-orange-600"
         />
@@ -275,7 +369,7 @@ export default function Dashboard() {
         <StatCard
           title="Overdue Amount"
           value={formatCurrency(summary.overdue_amount)}
-          description="Past-due invoice balance"
+          description="Past-due invoice balance - all years"
           icon={AlertTriangle}
           iconStyle="bg-red-100 text-red-600"
         />
@@ -292,7 +386,9 @@ export default function Dashboard() {
           </h3>
 
           <p className="mt-1 text-xs text-slate-500">
-            Last six months
+            {dashboard.financial_year === 'ALL'
+              ? 'All financial years'
+              : `Sales during ${formatFinancialYear(dashboard.financial_year)}`}
           </p>
 
           {dashboard.monthly_sales.length === 0 ? (
@@ -341,7 +437,8 @@ export default function Dashboard() {
           </h3>
 
           <p className="mt-1 text-xs text-slate-500">
-            Overall invoice breakdown
+            Invoice breakdown for{' '}
+            {formatFinancialYear(dashboard.financial_year)}
           </p>
 
           {totalInvoiceStatuses === 0 ? (
@@ -397,12 +494,12 @@ export default function Dashboard() {
           </h3>
 
           <p className="mt-1 text-xs text-slate-500">
-            Latest five invoices
+            Latest five invoices for {formatFinancialYear(dashboard.financial_year)}
           </p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
                 <th className="p-4 text-left font-medium">Invoice No.</th>
@@ -465,12 +562,12 @@ export default function Dashboard() {
           </h3>
 
           <p className="mt-1 text-xs text-slate-500">
-            Latest five customer payments
+            Latest five payments for {formatFinancialYear(dashboard.financial_year)}
           </p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 text-slate-500">
               <tr>
                 <th className="p-4 text-left font-medium">Payment No.</th>
