@@ -302,7 +302,7 @@ export default function InvoiceList() {
 
           <tbody className='divide-gray-200'>
             {paginatedInvoices.map((invoice) => (
-              <tr key={invoice.id} className="border-t">
+              <tr key={invoice.id} className="border-t border-gray-200">
                 <td className="p-3 font-medium">
                   {invoice.invoice_no}
                 </td>

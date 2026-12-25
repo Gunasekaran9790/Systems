@@ -36,7 +36,7 @@ export default function ViewQuotation() {
         <h2 className="text-xl font-semibold">
           {quotation.quotation_no}
         </h2>
-        <Link to="/quotations" className="rounded border px-4 py-2">
+        <Link to="/quotations" className="rounded border border-gray-300 px-4 py-2">
           Back
         </Link>
       </div>
@@ -44,24 +44,24 @@ export default function ViewQuotation() {
       <div className="rounded border border-gray-200 shadow-sm bg-white p-5">
         <div className="grid gap-4 md:grid-cols-3 font-semibold">
           <div>
-            <p className="text-sm text-gray-700">Customer</p>
-            <p className="font-medium">{quotation.customer_name}</p>
+            <p className="text-lg text-gray-800">Customer</p>
+            <p className="text-sm">{quotation.customer_name}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-700">Quotation Date</p>
-            <p>{String(quotation.quotation_date).slice(0, 10)}</p>
+            <p className="text-lg text-gray-800">Quotation Date</p>
+            <p className='text-sm'>{String(quotation.quotation_date).slice(0, 10)}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-700">Valid Until</p>
-            <p>
+            <p className="text-lg text-gray-800">Valid Until</p>
+            <p className='text-sm'>
               {quotation.valid_until
                 ? String(quotation.valid_until).slice(0, 10)
                 : '-'}
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-700">Status</p>
-            <p>{quotation.status}</p>
+            <p className="text-lg text-gray-800">Status</p>
+            <p className='text-sm'>{quotation.status}</p>
           </div>
         </div>
 

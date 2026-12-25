@@ -83,7 +83,7 @@ export default function ViewInvoice() {
             type="button"
             onClick={() => openPDF(false)}
             disabled={pdfLoading}
-            className="rounded border px-4 py-2 disabled:opacity-50"
+            className="rounded border border-gray-300 px-4 py-2 disabled:opacity-50"
           >
             Preview PDF
           </button>
@@ -97,7 +97,7 @@ export default function ViewInvoice() {
             Download PDF
           </button>
 
-          <Link to="/invoices" className="rounded border px-4 py-2">
+          <Link to="/invoices" className="rounded border border-gray-300 px-4 py-2">
             Back
           </Link>
         </div>
@@ -106,21 +106,21 @@ export default function ViewInvoice() {
       <div className="text-left rounded border border-gray-200 shadow-sm bg-white p-5">
         <div className="grid gap-4 md:grid-cols-3 font-semibold">
           <div>
-            <p className="text-sm text-gray-700">Customer</p>
-            <p className="font-medium">{invoice.customer_name}</p>
+            <p className="text-lg text-gray-800">Customer</p>
+            <p className="font-medium text-sm">{invoice.customer_name}</p>
             {invoice.customer_code && (
               <p className="text-sm text-gray-700">{invoice.customer_code}</p>
             )}
           </div>
 
           <div>
-            <p className="text-sm text-gray-700">Invoice Date</p>
-            <p>{String(invoice.invoice_date).slice(0, 10)}</p>
+            <p className="text-lg text-gray-800">Invoice Date</p>
+            <p className='text-sm'>{String(invoice.invoice_date).slice(0, 10)}</p>
           </div>
 
           <div>
-            <p className="text-sm text-gray-700">Due Date</p>
-            <p>
+            <p className="text-lg text-gray-800">Due Date</p>
+            <p className='text-sm'>
               {invoice.due_date
                 ? String(invoice.due_date).slice(0, 10)
                 : '-'}
@@ -128,19 +128,19 @@ export default function ViewInvoice() {
           </div>
 
           <div>
-            <p className="text-sm text-gray-700">Status</p>
-            <p className="font-medium">{invoice.status}</p>
+            <p className="text-lg text-gray-800">Status</p>
+            <p className="text-sm font-medium">{invoice.status}</p>
           </div>
 
           <div>
-            <p className="text-sm text-gray-700">Quotation</p>
-            <p>{invoice.quotation_no || '-'}</p>
+            <p className="text-lg text-gray-800">Quotation</p>
+            <p className='text-sm'>{invoice.quotation_no || '-'}</p>
           </div>
 
           {invoice.customer_gstin && (
             <div>
-              <p className="text-sm text-gray-700">GSTIN</p>
-              <p>{invoice.customer_gstin}</p>
+              <p className="text-lg text-gray-800">GSTIN</p>
+              <p className='text-sm'>{invoice.customer_gstin}</p>
             </div>
           )}
         </div>

@@ -100,7 +100,7 @@ export default function PaymentList() {
 
         <button
           type="button"
-          onClick={() => navigate('/payments/new')}
+          onClick={() => navigate('/payments/add')}
           className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
         >
           + Create Payment
@@ -108,7 +108,7 @@ export default function PaymentList() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border p-4">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
 
           <input
@@ -118,22 +118,22 @@ export default function PaymentList() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleSearch();
             }}
-            placeholder="Search payment number or customer"
-            className="border rounded-lg px-3 py-2"
+            placeholder="Search pay no or customer"
+            className="border border-gray-300 rounded-lg px-3 py-2"
           />
 
           <input
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            className="border rounded-lg px-3 py-2"
+            className="border border-gray-300 rounded-lg px-3 py-2"
           />
 
           <input
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            className="border rounded-lg px-3 py-2"
+            className="border border-gray-300 rounded-lg px-3 py-2"
           />
 
           <div className="flex gap-2">
@@ -148,7 +148,7 @@ export default function PaymentList() {
             <button
               type="button"
               onClick={handleReset}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
               Reset
             </button>
@@ -158,11 +158,8 @@ export default function PaymentList() {
       </div>
 
       {/* Summary */}
-      <div className="bg-white rounded-xl border p-4">
-        <p className="text-sm text-gray-500">Total payment records</p>
-        <p className="text-2xl font-semibold text-gray-800">
-          {total}
-        </p>
+      <div className="bg-white rounded-lg border-gray-200 shadow-sm border p-4">
+        <p className="text-sm text-gray-700 font-semibold text-xl">Total payment records: {total}</p>
       </div>
 
       {/* Error */}
@@ -173,9 +170,9 @@ export default function PaymentList() {
       )}
 
       {/* Payment Table */}
-      <div className="bg-white rounded-xl border overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto text-left">
           <table className="w-full text-sm">
 
             <thead className="bg-gray-50 text-gray-600">
@@ -190,7 +187,7 @@ export default function PaymentList() {
               </tr>
             </thead>
 
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-gray-200">
 
               {loading ? (
                 <tr>
@@ -252,7 +249,7 @@ export default function PaymentList() {
         </div>
 
         {/* Pagination */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-4 border-t">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-4 border-t border-gray-300">
 
           <p className="text-sm text-gray-500">
             Total records: {total}

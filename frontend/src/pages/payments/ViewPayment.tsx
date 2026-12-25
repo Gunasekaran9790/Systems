@@ -110,35 +110,35 @@ export default function ViewPayment() {
         <div>
           <h2 className="text-xl font-semibold">Payment Details</h2>
 
-          <p className="text-sm text-gray-500 mt-1">
+          {/* <p className="text-sm text-gray-500 mt-1">
             Payment No: {payment.payment_no}
-          </p>
+          </p> */}
         </div>
 
         <div className="flex gap-2">
           <button
             onClick={() => navigate('/payments')}
-            className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+            className="px-4 py-2 border rounded-lg hover:bg-gray-50 border-gray-300"
           >
             Back
           </button>
 
-          <button
+          {/* <button
             onClick={() => window.print()}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Print Receipt
-          </button>
+          </button> */}
         </div>
       </div>
 
       {/* RECEIPT */}
 
-      <div className="bg-white border rounded-xl p-6 space-y-6 print:border-0 print:shadow-none">
+      <div className="bg-white border border-gray-200 shadow-sm divide-gray-200 rounded-lg p-6 space-y-6 print:border-0 print:shadow-none">
 
         <div className="text-center border-b pb-5">
           <h2 className="text-2xl font-bold text-gray-800">
-            PAYMENT RECEIPT
+            Payment Receipt
           </h2>
 
           <p className="text-gray-500 mt-1">
@@ -148,10 +148,10 @@ export default function ViewPayment() {
 
         {/* CUSTOMER AND PAYMENT INFORMATION */}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
 
           <div>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">
+            <h3 className="text-lg font-semibold text-gray-700 mb-3">
               Received From
             </h3>
 
@@ -159,13 +159,13 @@ export default function ViewPayment() {
               {payment.customer_name}
             </p>
 
-            <p className="text-sm text-gray-500 mt-2">
+            {/* <p className="text-sm text-gray-500 mt-2">
               Customer ID: {payment.customer_id}
-            </p>
+            </p> */}
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">
+            <h3 className="text-lg font-semibold text-gray-700 mb-3">
               Payment Information
             </h3>
 
@@ -207,7 +207,7 @@ export default function ViewPayment() {
               No invoice allocations. This payment is currently held as a customer advance.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto text-left">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50">
                   <tr>
@@ -236,7 +236,7 @@ export default function ViewPayment() {
                         <button
                           type="button"
                           onClick={() =>
-                            navigate(`/invoices/${allocation.invoice_id}`)
+                            navigate(`/invoices/view/${allocation.invoice_id}`)
                           }
                           className="text-blue-600 hover:underline print:text-black"
                         >

@@ -276,7 +276,7 @@ export default function InvoiceReport() {
                 ].map((heading) => (
                   <th
                     key={heading}
-                    className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600"
+                    className="whitespace-nowrap px-4 py-3 text-left text-sm font-semibold text-gray-800"
                   >
                     {heading}
                   </th>

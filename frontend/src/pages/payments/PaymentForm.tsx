@@ -363,7 +363,7 @@ useEffect(() => {
         <button
           type="button"
           onClick={() => navigate('/payments')}
-          className="px-4 py-2 border rounded-lg hover:bg-gray-50"
+          className="px-4 py-2 border rounded-lg hover:bg-gray-50 border-gray-300"
         >
           Back
         </button>
@@ -381,13 +381,13 @@ useEffect(() => {
 
         {/* PAYMENT DETAILS */}
 
-        <div className="bg-white border rounded-xl p-5 space-y-4">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-lg p-5 space-y-4">
 
           <h2 className="font-semibold text-gray-800">
             Payment Details
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="text-left grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
             {/* CUSTOMER */}
 
@@ -401,7 +401,7 @@ useEffect(() => {
                 value={customerId}
                 disabled={loadingCustomers}
                 onChange={(e) => setCustomerId(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
               >
                 <option value="">
                   {loadingCustomers
@@ -434,7 +434,7 @@ useEffect(() => {
                 required
                 value={paymentDate}
                 onChange={(e) => setPaymentDate(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
               />
             </div>
 
@@ -453,7 +453,7 @@ useEffect(() => {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="Enter payment amount"
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
               />
             </div>
 
@@ -469,7 +469,7 @@ useEffect(() => {
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as PaymentMethod)
                 }
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
               >
                 {paymentMethods.map((method) => (
                   <option key={method} value={method}>
@@ -492,7 +492,7 @@ useEffect(() => {
                 value={referenceNo}
                 onChange={(e) => setReferenceNo(e.target.value)}
                 placeholder="Transaction / cheque number"
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
               />
             </div>
 
@@ -509,7 +509,7 @@ useEffect(() => {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional notes"
-                className="w-full border rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
               />
             </div>
 
@@ -518,7 +518,7 @@ useEffect(() => {
 
         {/* INVOICE ALLOCATION */}
 
-        <div className="bg-white border rounded-xl p-5 space-y-4">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-5 space-y-4 text-left">
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
@@ -592,7 +592,7 @@ useEffect(() => {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-gray-300">
 
                   {invoices.map((invoice) => (
                     <tr key={invoice.id}>
@@ -617,7 +617,7 @@ useEffect(() => {
                         {formatCurrency(invoice.pending_amount)}
                       </td>
 
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-3 text-right">
                         <input
                           type="number"
                           min="0"
@@ -630,7 +630,7 @@ useEffect(() => {
                               e.target.value
                             )
                           }
-                          className="w-32 border rounded-lg px-2 py-2 text-right"
+                          className="w-32 border border-gray-300 rounded-lg px-2 py-2 text-right"
                           placeholder="0.00"
                         />
                       </td>
@@ -647,7 +647,7 @@ useEffect(() => {
 
         {/* PAYMENT SUMMARY */}
 
-        <div className="bg-white border rounded-xl p-5">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-5">
 
           <h2 className="font-semibold text-gray-800 mb-4">
             Payment Summary

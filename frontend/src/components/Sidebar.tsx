@@ -190,7 +190,7 @@ export default function Sidebar({
         {/* Header */}
         <div className="flex h-16 items-center justify-between border-b border-gray-200 px-5">
           <span className="text-xl font-bold text-indigo-600">
-            Admin Portal
+            ERP Systems
           </span>
 
           <button
