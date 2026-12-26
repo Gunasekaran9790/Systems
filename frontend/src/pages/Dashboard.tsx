@@ -524,11 +524,11 @@ export default function Dashboard() {
                       {invoice.invoice_no}
                     </td>
 
-                    <td className="p-4 text-slate-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {formatDate(invoice.invoice_date)}
                     </td>
 
-                    <td className="p-4">
+                    <td className="px-4 py-2">
                       <p className="font-medium text-slate-800">
                         {invoice.customer_name}
                       </p>
@@ -537,11 +537,11 @@ export default function Dashboard() {
                       </p>
                     </td>
 
-                    <td className="p-4 text-right font-medium text-slate-800">
+                    <td className="px-4 py-2 text-right font-medium text-slate-800">
                       {formatCurrency(invoice.total_amount)}
                     </td>
 
-                    <td className="p-4 text-center">
+                    <td className="px-4 py-2 text-center">
                       <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle(invoice.status)}`}>
                         {invoice.status.replace(/_/g, ' ')}
                       </span>
@@ -588,15 +588,15 @@ export default function Dashboard() {
               ) : (
                 dashboard.recent_payments.map((payment) => (
                   <tr key={payment.id} className="hover:bg-slate-50">
-                    <td className="p-4 font-medium text-blue-600">
+                    <td className="px-4 py-2 font-medium text-blue-600">
                       {payment.payment_no}
                     </td>
 
-                    <td className="p-4 text-slate-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {formatDate(payment.payment_date)}
                     </td>
 
-                    <td className="p-4">
+                    <td className="px-4 py-2">
                       <p className="font-medium text-slate-800">
                         {payment.customer_name}
                       </p>
@@ -605,11 +605,11 @@ export default function Dashboard() {
                       </p>
                     </td>
 
-                    <td className="p-4 text-slate-600">
+                    <td className="px-4 py-2 text-slate-600">
                       {payment.payment_method}
                     </td>
 
-                    <td className="p-4 text-right font-semibold text-green-700">
+                    <td className="px-4 py-2 text-right font-semibold text-green-700">
                       {formatCurrency(payment.amount)}
                     </td>
                   </tr>

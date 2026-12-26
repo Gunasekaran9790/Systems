@@ -346,7 +346,7 @@ export default function QuotationForm() {
 
       <form onSubmit={saveQuotation} className="space-y-6">
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">Quotation Details</h2>
+          <h2 className="mb-4 pb-4 font-semibold">Quotation Details</h2>
 
           <div className="text-left grid gap-4 md:grid-cols-3">
             <div>
@@ -438,7 +438,7 @@ export default function QuotationForm() {
         </section>
 
         <section className="rounded border bg-white p-5 border-gray-200 shadow-sm">
-          <h2 className="mb-4 font-semibold">Quotation Items</h2>
+          <h2 className="mb-4 pb-4 font-semibold">Quotation Items</h2>
           <div className="text-left">
           <input
             value={productSearch}
@@ -580,7 +580,7 @@ export default function QuotationForm() {
         </section>
 
         <section className="rounded border bg-white p-5 border-gray-200 shadow-sm">
-          <h2 className="mb-4 font-semibold">GST Details</h2>
+          <h2 className="mb-4 pb-4 font-semibold">GST Details</h2>
 
           {!selectedCustomer ? (
             <p className="text-sm text-gray-500">
@@ -657,7 +657,7 @@ export default function QuotationForm() {
         </section>
 
         <section className="rounded border bg-white p-5 border-gray-200 shadow-sm">
-          <h2 className="mb-4 font-semibold">Notes and Summary</h2>
+          <h2 className="mb-4 pb-4 font-semibold">Notes and Summary</h2>
 
           <textarea
             rows={3}
@@ -706,7 +706,7 @@ export default function QuotationForm() {
           <button
             type="button"
             onClick={() => navigate('/quotations')}
-            className="rounded border px-5 py-2"
+            className="rounded border border-gray-300 px-5 py-2"
           >
             Cancel
           </button>

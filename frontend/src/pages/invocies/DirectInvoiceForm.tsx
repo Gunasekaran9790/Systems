@@ -523,7 +523,7 @@ export default function DirectInvoiceForm() {
 
         {/* Invoice details */}
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">
+          <h2 className="mb-4 pb-4 font-semibold">
             Invoice Details
           </h2>
 
@@ -619,7 +619,7 @@ export default function DirectInvoiceForm() {
         {/* Customer information */}
         {selectedCustomer && (
           <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-            <h2 className="mb-4 font-semibold">
+            <h2 className="mb-4 pb-4 font-semibold">
               Customer Information
             </h2>
 
@@ -851,7 +851,7 @@ export default function DirectInvoiceForm() {
 
         {/* GST Details */}
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">
+          <h2 className="mb-4 pb-4 font-semibold">
             GST Details
           </h2>
 
@@ -968,7 +968,7 @@ export default function DirectInvoiceForm() {
 
         {/* Invoice summary */}
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">
+          <h2 className="mb-4 pb-4 font-semibold">
             Invoice Summary
           </h2>
 
@@ -1031,7 +1031,7 @@ export default function DirectInvoiceForm() {
 
         {/* Notes */}
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">Invoice Notes</h2>
+          <h2 className="mb-4 pb-4 font-semibold">Invoice Notes</h2>
 
           <textarea
             rows={3}

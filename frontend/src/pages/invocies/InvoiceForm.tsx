@@ -231,7 +231,7 @@ export default function InvoiceForm() {
       <form onSubmit={saveInvoice} className="space-y-6">
         {/* Invoice details */}
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">Invoice Details</h2>
+          <h2 className="mb-4 pb-4 font-semibold">Invoice Details</h2>
 
           <div className="grid gap-4 md:grid-cols-3 text-left">
             <div className="relative">
@@ -527,7 +527,7 @@ export default function InvoiceForm() {
 
         {/* Notes */}
         <section className="rounded border border-gray-200 shadow-sm bg-white p-5">
-          <h2 className="mb-4 font-semibold">Invoice Notes</h2>
+          <h2 className="mb-4 pb-4 font-semibold">Invoice Notes</h2>
 
           <textarea
             rows={3}

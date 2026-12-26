@@ -41,11 +41,11 @@ const SignIn = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="mb-2 text-center text-3xl font-bold text-gray-800">
-          Welcome Back
-        </h1>
+        <h2 className="mb-2 text-center text-4xl font-bold text-gray-800">
+          ERP Systems
+        </h2>
 
-        <p className="pb-4 mb-6 text-center text-gray-500">
+        <p className="pb-4 mb-6 text-center text-gray-500 text-sm">
           Sign in to your account
         </p>
 

@@ -1,4 +1,3 @@
-
 import puppeteer from 'puppeteer';
 import type { RowDataPacket } from 'mysql2';
 import db from '../config/db';
@@ -202,6 +201,24 @@ export class QuotationPDFService {
       .filter(Boolean)
       .map(value => this.escapeHTML(value))
       .join(', ');
+ 
+    const companyAddress1 = [
+      company.address_line1,
+      company.address_line2,
+      company.city,
+    ]
+      .filter(Boolean)
+      .map((value: unknown) => this.escapeHTML(value))
+      .join(', ');  
+
+    const companyAddres2 = [
+      company.state,
+      company.pincode,
+      company.country,
+    ]
+      .filter(Boolean)
+      .map((value: unknown) => this.escapeHTML(value))
+      .join(', ');    
 
     // 4. Customer address.
     const customerAddress = [
@@ -318,7 +335,6 @@ export class QuotationPDFService {
         </title>
 
         <style>
-
           @page {
             size: A4;
             margin: 18mm;
@@ -333,11 +349,7 @@ export class QuotationPDFService {
             color: #333;
             font-size: 12px;
             line-height: 1.5;
-            margin: 0;
-            background: #fff;
           }
-
-          /* COMPANY HEADER */
 
           .header {
             display: flex;
@@ -350,8 +362,8 @@ export class QuotationPDFService {
           .company-info {
             display: flex;
             align-items: flex-start;
-            gap: 14px;
-            max-width: 75%;
+            gap: 10px;
+            max-width: 100%;
           }
 
           .company-logo {
@@ -372,7 +384,7 @@ export class QuotationPDFService {
           }
 
           .company-name {
-            font-size: 22px;
+            font-size: 18px;
             font-weight: bold;
             color: #17365d;
           }
@@ -380,53 +392,37 @@ export class QuotationPDFService {
           .company-details {
             margin-top: 6px;
             color: #555;
-            font-size: 11px;
-            line-height: 1.6;
           }
 
           .document-title {
             text-align: right;
-            font-size: 27px;
+            font-size: 18px;
             font-weight: bold;
             color: #17365d;
           }
-
-          /* QUOTATION DETAILS */
 
           .meta {
             margin-top: 20px;
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
           }
 
           .meta div {
             margin-bottom: 5px;
           }
 
-          .meta strong {
-            color: #333;
-          }
-
-          /* CUSTOMER DETAILS */
-
           .customer-box {
             background: #eef3f8;
             border-left: 4px solid #17365d;
             padding: 12px;
             margin-top: 22px;
-            line-height: 1.7;
-            page-break-inside: avoid;
           }
 
           .section-title {
             color: #17365d;
             font-weight: bold;
-            font-size: 12px;
             margin-bottom: 6px;
           }
-
-          /* ITEMS TABLE */
 
           table {
             width: 100%;
@@ -434,33 +430,19 @@ export class QuotationPDFService {
             margin-top: 20px;
           }
 
-          thead {
-            display: table-header-group;
-          }
-
           th {
             background: #17365d;
-            color: #fff;
+            color: white;
             padding: 9px 7px;
             text-align: left;
-            font-size: 11px;
-            font-weight: bold;
-            border: none;
           }
 
           td {
             padding: 9px 7px;
-            border-bottom: 1px solid #ddd;
-            font-size: 11px;
-            vertical-align: middle;
           }
 
           tbody tr:nth-child(even) {
             background: #f6f8fa;
-          }
-
-          tbody tr {
-            page-break-inside: avoid;
           }
 
           .right {
@@ -471,103 +453,37 @@ export class QuotationPDFService {
             text-align: center;
           }
 
-          /* TOTALS - INVOICE STYLE */
-
           .totals {
             width: 48%;
             margin-left: auto;
-            margin-top: 24px;
-            border-collapse: collapse;
-          }
-
-          .totals tbody tr {
-            background: transparent !important;
-            page-break-inside: avoid;
+            margin-top: 18px;
           }
 
           .totals td {
-            padding: 8px 0;
-            border: none;
-            background: transparent;
-            color: #333;
-            font-size: 12px;
+            padding: 6px;
           }
 
-          .totals td:first-child {
-            text-align: left;
-          }
-
-          .totals td:last-child {
-            text-align: right;
+          .grand-total {
+            color: #oooooo
+            font-size: 15px;
             font-weight: bold;
           }
-
-          .totals .grand-total td {
-            border-top: 3px solid #17365d;
-            padding-top: 10px;
-            padding-bottom: 4px;
-            font-size: 16px;
-            font-weight: bold;
-            color: #222;
-            background: transparent;
-          }
-
-          .totals .grand-total td:first-child {
-            text-align: left;
-          }
-
-          .totals .grand-total td:last-child {
-            text-align: right;
-          }
-
-          /* NOTES / TERMS & CONDITIONS */
 
           .notes {
             margin-top: 28px;
-            padding-top: 12px;
-            border-top: 1px solid #ddd;
-          }
-
-          .notes .section-title {
-            font-size: 12px;
-            font-weight: bold;
-            color: #17365d;
-            margin-bottom: 8px;
-          }
-
-          .notes-content {
-            font-size: 11px;
-            line-height: 1.7;
-            color: #444;
             white-space: pre-wrap;
-            overflow-wrap: anywhere;
           }
-
-          /* BANK DETAILS */
 
           .bank {
             margin-top: 22px;
             padding-top: 12px;
             border-top: 1px solid #ddd;
-            font-size: 11px;
-            line-height: 1.7;
           }
-
-          .bank .section-title {
-            margin-bottom: 8px;
-          }
-
-          /* SIGNATURE */
 
           .signature {
             margin-top: 45px;
             text-align: right;
-            font-size: 11px;
-            line-height: 1.6;
-            page-break-inside: avoid;
           }
-
-          /* FOOTER */
 
           .footer {
             margin-top: 35px;
@@ -576,31 +492,11 @@ export class QuotationPDFService {
             text-align: center;
             color: #777;
             font-size: 10px;
-            line-height: 1.5;
           }
 
-          /* PRINT SETTINGS */
-
-          @media print {
-            body {
-              -webkit-print-color-adjust: exact;
-              print-color-adjust: exact;
-            }
-
-            thead {
-              display: table-header-group;
-            }
-
-            tr {
-              page-break-inside: avoid;
-            }
-
-            .customer-box,
-            .signature {
-              page-break-inside: avoid;
-            }
+          .notes-content {
+            white-space: pre-wrap;
           }
-
         </style>
       </head>
 
@@ -630,22 +526,23 @@ export class QuotationPDFService {
 
               <div class="company-details">
 
-                ${companyAddress}<br>
+                ${companyAddress1}<br>
+                ${companyAddres2}<br>
 
                 ${company.phone
-                  ? `Phone: ${this.escapeHTML(company.phone)}<br>`
+                  ? `<b>Phone:</b> ${this.escapeHTML(company.phone)}`
                   : ''}
 
                 ${company.email
-                  ? `Email: ${this.escapeHTML(company.email)}<br>`
+                  ? `<b>Email:</b> ${this.escapeHTML(company.email)}<br>`
                   : ''}
 
                 ${company.gstin
-                  ? `GSTIN: ${this.escapeHTML(company.gstin)}<br>`
+                  ? `<b>GSTIN:</b> ${this.escapeHTML(company.gstin)}`
                   : ''}
 
                 ${company.pan
-                  ? `PAN: ${this.escapeHTML(company.pan)}`
+                  ? `<b>PAN:</b> ${this.escapeHTML(company.pan)}`
                   : ''}
 
               </div>
@@ -664,7 +561,7 @@ export class QuotationPDFService {
 
         <div class="meta">
 
-          <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
 
             <div>
               <strong>Quotation No:</strong>
@@ -674,11 +571,6 @@ export class QuotationPDFService {
             <div>
               <strong>Quotation Date:</strong>
               ${this.formatDate(q.quotation_date)}
-            </div>
-
-            <div>
-              <strong>Valid Until:</strong>
-              ${this.formatDate(q.valid_until)}
             </div>
 
           </div>
@@ -707,19 +599,15 @@ export class QuotationPDFService {
             : ''}
 
           ${q.customer_email
-            ? `Email: ${this.escapeHTML(q.customer_email)}<br>`
+            ? `<b>Email:</b> ${this.escapeHTML(q.customer_email)}`
             : ''}
 
           ${q.customer_phone
-            ? `Phone: ${this.escapeHTML(q.customer_phone)}<br>`
+            ? `<b>Phone:</b> ${this.escapeHTML(q.customer_phone)}<br>`
             : ''}
 
           ${q.customer_gstin
-            ? `GSTIN: ${this.escapeHTML(q.customer_gstin)}<br>`
-            : ''}
-
-          ${q.customer_state_code
-            ? `State Code: ${this.escapeHTML(q.customer_state_code)}`
+            ? `<b>GSTIN:</b> ${this.escapeHTML(q.customer_gstin)}`
             : ''}
 
         </div>

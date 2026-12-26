@@ -194,6 +194,24 @@ export class InvoicePDFService {
       .map((value: unknown) => this.escape(value))
       .join(', ');
 
+    const companyAddress1 = [
+      company.address_line1,
+      company.address_line2,
+      company.city,
+    ]
+      .filter(Boolean)
+      .map((value: unknown) => this.escape(value))
+      .join(', ');  
+
+    const companyAddres2 = [
+      company.state,
+      company.pincode,
+      company.country,
+    ]
+      .filter(Boolean)
+      .map((value: unknown) => this.escape(value))
+      .join(', ');      
+
     const customerAddress = [
       invoice.customer_address_line1,
       invoice.customer_address_line2,
@@ -260,8 +278,8 @@ export class InvoicePDFService {
           .company-info {
             display: flex;
             align-items: flex-start;
-            gap: 14px;
-            max-width: 75%;
+            gap: 10px;
+            max-width: 100%;
           }
 
           .company-logo {
@@ -282,7 +300,7 @@ export class InvoicePDFService {
           }
 
           .company-name {
-            font-size: 22px;
+            font-size: 18px;
             font-weight: bold;
             color: #17365d;
           }
@@ -294,7 +312,7 @@ export class InvoicePDFService {
 
           .document-title {
             text-align: right;
-            font-size: 27px;
+            font-size: 18px;
             font-weight: bold;
             color: #17365d;
           }
@@ -411,11 +429,12 @@ export class InvoicePDFService {
               </div>
 
               <div class="company-details">
-                ${companyAddress}<br>
-                ${company.phone ? `Phone: ${this.escape(company.phone)}<br>` : ''}
-                ${company.email ? `Email: ${this.escape(company.email)}<br>` : ''}
-                ${company.gstin ? `GSTIN: ${this.escape(company.gstin)}<br>` : ''}
-                ${company.pan ? `PAN: ${this.escape(company.pan)}` : ''}
+                ${companyAddress1}<br>
+                ${companyAddres2}<br>
+                ${company.phone ? `<b>Phone:</b> ${this.escape(company.phone)}` : ''}
+                ${company.email ? `<b>Email:</b> ${this.escape(company.email)}<br>` : ''}
+                ${company.gstin ? `<b>GSTIN:</b> ${this.escape(company.gstin)}` : ''}
+                ${company.pan ? `<b>PAN:</b> ${this.escape(company.pan)}` : ''}
               </div>
             </div>
 
@@ -444,12 +463,10 @@ export class InvoicePDFService {
         <div class="customer-box">
           <div class="section-title">BILL TO</div>
           <strong>${this.escape(invoice.customer_name)}</strong><br>
-          ${invoice.customer_code ? `Customer Code: ${this.escape(invoice.customer_code)}<br>` : ''}
           ${customerAddress ? `${customerAddress}<br>` : ''}
-          ${invoice.customer_email ? `Email: ${this.escape(invoice.customer_email)}<br>` : ''}
-          ${invoice.customer_phone ? `Phone: ${this.escape(invoice.customer_phone)}<br>` : ''}
-          ${invoice.customer_gstin ? `GSTIN: ${this.escape(invoice.customer_gstin)}<br>` : ''}
-          ${invoice.customer_state_code ? `State Code: ${this.escape(invoice.customer_state_code)}` : ''}
+          ${invoice.customer_phone ? `<b>Phone:</b> ${this.escape(invoice.customer_phone)}` : ''}
+          ${invoice.customer_email ? `<b>Email:</b> ${this.escape(invoice.customer_email)}<br>` : ''}
+          ${invoice.customer_gstin ? `<b>GSTIN:</b> ${this.escape(invoice.customer_gstin)}` : ''}
         </div>
 
         <table>

@@ -383,7 +383,7 @@ useEffect(() => {
 
         <div className="bg-white border border-gray-200 shadow-sm rounded-lg p-5 space-y-4">
 
-          <h2 className="font-semibold text-gray-800">
+          <h2 className="pb-4 font-semibold text-gray-800">
             Payment Details
           </h2>
 
@@ -649,7 +649,7 @@ useEffect(() => {
 
         <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-5">
 
-          <h2 className="font-semibold text-gray-800 mb-4">
+          <h2 className="font-semibold pb-4 text-gray-800 mb-4">
             Payment Summary
           </h2>
 
